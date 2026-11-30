@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APSW P4 · LCM iPad 提示版</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang HK","Microsoft JhengHei",sans-serif;background:#FFF9EC;padding:14px;color:#111}
+.top{background:#fff;border:3px solid #111;border-radius:18px;padding:14px;text-align:center;max-width:860px;margin:auto}
+.top h1{margin:2px;font-size:26px}.top p{margin:4px;color:#666}
+.how{background:#E3F2FD;border:2px solid #1565C0;border-radius:14px;padding:12px;max-width:860px;margin:12px auto;line-height:1.7;font-size:15px}
+.paper{max-width:860px;margin:auto}
+h3{background:#111;color:#fff;padding:10px 14px;border-radius:12px}
+.q{background:#fff;border:2px solid #90CAF9;border-radius:16px;padding:16px;margin:12px 0;line-height:1.8}
+.q b{font-size:18px}.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.opt span{background:#f5f5f5;border:1px solid #ccc;border-radius:10px;padding:8px;text-align:center}
+.btn{border:none;border-radius:999px;padding:12px 18px;font-size:17px;font-weight:800;cursor:pointer;margin:6px 6px 0 0}
+.hintBtn{background:#FFEB3B;color:#111;border:2px solid #F57C00}.ansBtn{background:#E8F5E9;color:#2E7D32;border:2px solid #2E7D32}
+.hint,.ans{display:none;margin-top:12px;border-radius:12px;padding:12px}.hint{background:#FFFDE7;border:2px dashed #F57C00}.ans{background:#E8F5E9;border:2px solid #2E7D32}
+.hint h4,.ans h4{margin:0 0 6px}.step{background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0}
+.line{border-bottom:2px dotted #999;height:36px;margin:8px 0}.box{border:2px solid #111;border-radius:12px;min-height:80px;padding:10px;margin:10px 0;color:#777}
+.progress{position:sticky;top:8px;background:#111;color:#fff;border-radius:999px;padding:10px 14px;text-align:center;z-index:10;font-weight:800}
+@media(min-width:700px){.opt{grid-template-columns:1fr 1fr 1fr 1fr}}
+</style></head><body>
+<div class="top"><h1>黃埔宣道小學 · 四年級數學</h1><p>最小公倍數 · 高階思維測驗 · iPad 提示版 · 50分 · 35分鐘</p><p>姓名：______ &nbsp; 班別：4( ) &nbsp; 日期：______</p></div>
+<div class="how">📱 <b>點用：</b>唔明唔好即刻睇答案！先撳 <b>💡 我唔明，俾提示</b>，睇完提示再諗。真係諗唔到先撳 <b>✅ 睇答案</b>。每題有 2 層提示：第 1 層講「分定合」，第 2 層講「點計」。</div>
+<div class="progress" id="prog">已完成 0 / 13 題 · 撳「睇答案」會計入進度</div>
+<div class="paper" id="paper"></div>
+<script>
+const data=[
+{id:1,sec:"甲部 · 選擇題（每題2分）",t:"1. 下列哪一個數是 6 和 8 的最小公倍數？",opts:["A · 12","B · 24","C · 48","D · 14"],h1:"諗：6 和 8 係要「一齊」出現，定係「分開」？一齊 → LCM，答案會變大。",h2:"列出倍數：6 → 6,12,18,24…  8 → 8,16,24… 第一個一齊出現嘅係邊個？",a:"答案：B · 24"},
+{id:2,sec:"甲部 · 選擇題（每題2分）",t:"2. 12 和 18 的最小公倍數是 ______。",opts:["A · 6","B · 24","C · 36","D · 72"],h1:"6 係最大公因數，唔係最小公倍數。LCM 會比 12 同 18 都大。",h2:"12 → 12,24,36…  18 → 18,36… 第一個一齊出現嘅係 36。",a:"答案：C · 36"},
+{id:3,sec:"甲部 · 選擇題（每題2分）",t:"3. 小明每隔 4 天去一次圖書館，小華每隔 6 天去一次圖書館。今天他們一起去，最少再過多少天會再次一起去？",opts:["A · 10天","B · 12天","C · 24天","D · 2天"],h1:"關鍵字：「再次一起」→ 係「合埋一齊」→ 用 LCM，唔係 4+6。",h2:"4 → 4,8,12…  6 → 6,12… 第一個一齊出現嘅係 12。",a:"答案：B · 12天"},
+{id:4,sec:"甲部 · 選擇題（每題2分）",t:"4. 下列哪一項是正確的？",opts:["A · 24 是 12 和 18 的 LCM","B · 36 是 12 和 18 的 LCM","C · 18 是 12 和 18 的 LCM","D · 12 是 12 和 18 的 LCM"],h1:"要同時檢查兩個數：24 ÷ 18 有冇餘數？",h2:"24 ÷ 18 = 1 餘 6，所以 24 唔係 18 的倍數。36 ÷ 12 = 3，36 ÷ 18 = 2，兩個都得。",a:"答案：B · 36"},
+{id:5,sec:"乙部 · 填充題（每題2分）",t:"5. 4 的倍數：4, 8, 12, 16, 20, ______ 。",opts:[],h1:"倍數係越數越大，每次加 4。",h2:"20 + 4 = ?",a:"答案：24"},
+{id:6,sec:"乙部 · 填充題（每題2分）",t:"6. 6 和 9 的最小公倍數是 ______ 。",opts:[],h1:"6 → 6,12,18…  9 → 9,18…",h2:"第一個一齊出現嘅係 18。",a:"答案：18"},
+{id:7,sec:"乙部 · 填充題（每題2分）",t:"7. 8 和 12 的最小公倍數是 ______ 。",opts:[],h1:"8 → 8,16,24…  12 → 12,24…",h2:"第一個一齊出現嘅係 24。",a:"答案：24"},
+{id:8,sec:"乙部 · 填充題（每題2分）",t:"8. 12 和 18 的最大公因數是 ______ ，最小公倍數是 ______ 。",opts:[],h1:"分開 → HCF 變細；合埋 → LCM 變大。HCF 會細過 12，LCM 會大過 18。",h2:"HCF：12 和 18 都可以俾 6 整除。LCM：12 → 36，18 → 36。",a:"答案：6，36"},
+{id:9,sec:"丙部 · 短答題（每題6分）",t:"9. 求 8 和 12 的最小公倍數。（列出倍數或用短除法）",opts:[],h1:"唔好直接估答案，先列出兩個數嘅倍數，搵第一個一齊出現嘅。",h2:"8 → 8,16,24…  12 → 12,24… 短除法：2 ⟌ 8,12 → 4,6；2 ⟌ 4,6 → 2,3；LCM = 2×2×2×3 = 24",a:"答案：24（列式 3分 + 答案 3分）"},
+{id:10,sec:"丙部 · 短答題（每題6分）",t:"10. 甲數和乙數的最小公倍數是 36。已知甲數是 12，乙數可能是多少？寫出所有可能。",opts:[],h1:"倒轉諗！乙數一定係 36 的因數。36 的因數有：1,2,3,4,6,9,12,18,36。",h2:"逐個試：9 → (12,9)=36 ✅  18 → (12,18)=36 ✅  36 → (12,36)=36 ✅  4 → 12 ❌  6 → 12 ❌",a:"答案：9、18、36（每一個 2分）。只寫一個扣 4分。"},
+{id:11,sec:"丙部 · 短答題（每題6分）",t:"11. 小文說：「12 和 18 的最小公倍數是 24，因為 24 是 12 的倍數。」小文說得對嗎？請說明理由。",opts:[],h1:"判斷題要檢查兩個條件，唔可以只檢查一個。24 係 12 的倍數，但係唔係 18 的倍數？",h2:"24 ÷ 18 = 1 餘 6，所以 24 唔係 18 的倍數。正確答案係 36，因為 36 ÷ 12 = 3，36 ÷ 18 = 2。",a:"答案：不對。理由見提示 2。（判斷 2分 + 理由 4分）"},
+{id:12,sec:"丁部 · 應用題（每題8分）",t:"12. 小紅每 4 天上一節游泳課，小麗每 6 天上一節游泳課，小芳每 8 天上一節游泳課。今天三人一起上課，最少再過多少天，三人會再次一起上課？",opts:[],h1:"三個人 → 要做兩次 LCM。先做頭兩個，再同第三個做。",h2:"先：4 和 6 → 12。再：12 和 8 → 24。記得寫單位「天」。",a:"答案：最少再過 24 天。（列式 4分 + 答案連單位 4分）"},
+{id:13,sec:"丁部 · 應用題（每題8分）",t:"13. 文具店有兩種包裝鉛筆：一種每包 12 枝，另一種每包 18 枝。老師想買同樣數量的兩種鉛筆，而且每包都要全部用完。老師每種最少要買多少枝？每種各買多少包？",opts:[],h1:"關鍵字：「同樣數量」+「全部用完」→ 要搵到一樣多嘅數 → LCM。",h2:"LCM = 36。36 ÷ 12 = 3 包，36 ÷ 18 = 2 包。記得寫「枝」同「包」。",a:"答案：每種最少買 36 枝，12枝裝買 3包，18枝裝買 2包。（列式 4分 + 答案連單位 4分）"},
+];
+let done=new Set(); let lastSec="";
+const paper=document.getElementById("paper");
+data.forEach((q,i)=>{
+ if(q.sec!==lastSec){let h=document.createElement("h3");h.textContent=q.sec;paper.appendChild(h);lastSec=q.sec;}
+ let d=document.createElement("div");d.className="q";
+ d.innerHTML=`<b>${q.t}</b>${q.opts.length?`<div class="opt">${q.opts.map(o=>`<span>${o}</span>`).join("")}</div>`:`<div class="line"></div>`}
+ <div class="box">列式 / 驗算區（喺 iPad 用筆寫）</div>
+ <button class="btn hintBtn" onclick="showHint(${i},1)">💡 我唔明，俾提示 1</button>
+ <button class="btn hintBtn" onclick="showHint(${i},2)">💡 再俾多個提示</button>
+ <button class="btn ansBtn" onclick="showAns(${i})">✅ 我諗到 / 睇答案</button>
+ <div class="hint" id="hint${i}-1"><h4>💡 提示 1 · 諗方向</h4><div class="step">${q.h1}</div></div>
+ <div class="hint" id="hint${i}-2"><h4>💡 提示 2 · 點計</h4><div class="step">${q.h2}</div></div>
+ <div class="ans" id="ans${i}"><h4>✅ 答案</h4><div class="step">${q.a}</div><div style="font-size:14px;color:#666">睇完答案，試下遮住答案，自己再講一次點計。</div></div>`;
+ paper.appendChild(d);
+});
+function showHint(i,l){document.getElementById(`hint${i}-${l}`).style.display="block";}
+function showAns(i){document.getElementById(`ans${i}`).style.display="block";done.add(i);document.getElementById("prog").textContent=`已完成 ${done.size} / 13 題 · 撳「睇答案」會計入進度`;}
+</script>
+</body></html>
