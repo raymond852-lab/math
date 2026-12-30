@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四則運算挑戰</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font-family:"PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif; background:#fff8ec; color:#333; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { text-align:center; font-size:34px; margin:14px 0 4px; color:#e65100; }
+  .sub { text-align:center; font-size:17px; color:#777; margin-bottom:20px; }
+  .card { background:#fff; border-radius:18px; padding:20px; margin-bottom:16px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+  .stage h2 { margin:0 0 6px; font-size:24px; }
+  .stage p { margin:0 0 14px; font-size:16px; color:#666; line-height:1.5; }
+  .rule { background:#fff3e0; border-radius:12px; padding:12px 14px; font-size:17px; line-height:1.6; margin-bottom:14px; }
+  .btnrow { display:flex; gap:12px; }
+  button { font-family:inherit; cursor:pointer; border:none; border-radius:14px; }
+  .bigbtn { flex:1; padding:16px 8px; font-size:20px; font-weight:bold; }
+  .practice { background:#4caf50; color:#fff; }
+  .challenge { background:#ff9800; color:#fff; }
+  .backbtn { background:#eee; color:#555; padding:12px 20px; font-size:17px; margin-bottom:14px; }
+  .progress { font-size:18px; color:#888; text-align:center; margin-bottom:6px; }
+  .timer { font-size:18px; color:#e65100; text-align:center; margin-bottom:10px; font-weight:bold; }
+  .question { font-size:30px; font-weight:bold; text-align:center; line-height:1.55; margin:18px 0; word-break:break-word; }
+  .question.word { font-size:23px; text-align:left; font-weight:normal; }
+  .answerbox { text-align:center; font-size:38px; font-weight:bold; min-height:62px; border:3px dashed #ffb74d; border-radius:16px; padding:8px; margin-bottom:16px; background:#fffdf7; letter-spacing:2px; }
+  .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:380px; margin:0 auto; }
+  .key { padding:18px 0; font-size:28px; font-weight:bold; background:#fff; border:2px solid #ffe0b2; color:#333; }
+  .key:active { background:#ffe0b2; }
+  .key.del { background:#ffebee; border-color:#ffcdd2; color:#c62828; }
+  .key.ok { background:#4caf50; border-color:#4caf50; color:#fff; }
+  .feedback { border-radius:14px; padding:16px; font-size:19px; line-height:1.7; margin:16px 0; white-space:pre-line; }
+  .feedback.good { background:#e8f5e9; color:#2e7d32; }
+  .feedback.bad { background:#ffebee; color:#b71c1c; }
+  .nextbtn { width:100%; padding:16px; font-size:21px; font-weight:bold; background:#2196f3; color:#fff; }
+  .result { text-align:center; }
+  .result .score { font-size:52px; font-weight:bold; color:#e65100; margin:10px 0; }
+  .result p { font-size:19px; line-height:1.6; }
+  .wrong { text-align:left; background:#fff8ec; border-radius:14px; padding:14px 16px; margin:12px 0; font-size:17px; line-height:1.7; white-space:pre-line; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>四則運算挑戰</h1>
+  <div class="sub">加減乘除 ＋ 括號 ＋ 應用題，一級一級過關！</div>
+
+  <div id="home">
+    <div class="card stage">
+      <h2>第一關：四則次序基礎</h2>
+      <p>加、減、乘、除溝埋一齊，邊部分計先？</p>
+      <div class="rule">口訣：<b>先乘除，後加減</b>。<br>例如 3 + 4 × 5，先計 4 × 5 = 20，再計 3 + 20 = 23。</div>
+      <div class="btnrow">
+        <button class="bigbtn practice" onclick="start(1,'practice')">練習模式<br><small>10 題・即時講解</small></button>
+        <button class="bigbtn challenge" onclick="start(1,'challenge')">過關挑戰<br><small>20 題・計時</small></button>
+      </div>
+    </div>
+    <div class="card stage">
+      <h2>第二關：括號優先</h2>
+      <p>有括號 ( ) 嗰陣，又點計？</p>
+      <div class="rule">口訣：<b>先計括號入面</b>，再跟「先乘除，後加減」。<br>例如 (3 + 4) × 5，先計 3 + 4 = 7，再計 7 × 5 = 35。</div>
+      <div class="btnrow">
+        <button class="bigbtn practice" onclick="start(2,'practice')">練習模式<br><small>10 題・即時講解</small></button>
+        <button class="bigbtn challenge" onclick="start(2,'challenge')">過關挑戰<br><small>20 題・計時</small></button>
+      </div>
+    </div>
+    <div class="card stage">
+      <h2>第三關：高階思維應用題</h2>
+      <p>買嘢找續、平均分、分組、逆向題，要諗兩三步先計到。</p>
+      <div class="rule">方法：<b>先求乜？再求乜？列式計。</b><br>睇清楚問題問乜，唔好急住㩒計數機。</div>
+      <div class="btnrow">
+        <button class="bigbtn practice" onclick="start(3,'practice')">練習模式<br><small>10 題・即時講解</small></button>
+        <button class="bigbtn challenge" onclick="start(3,'challenge')">過關挑戰<br><small>20 題・計時</small></button>
+      </div>
+    </div>
+    <div class="card">
+      <p style="font-size:16px;color:#666;line-height:1.7;margin:0;">過關標準：挑戰模式 20 題答啱 19 題或以上。過唔到都冇所謂，返去練習模式睇明講解，再挑戰過。每日玩 20 分鐘就夠。</p>
+    </div>
+  </div>
+
+  <div id="quiz" class="hidden">
+    <button class="backbtn" onclick="goHome()">← 返主頁</button>
+    <div class="card">
+      <div class="progress" id="progress"></div>
+      <div class="timer hidden" id="timer"></div>
+      <div class="question" id="question"></div>
+      <div class="answerbox" id="answerbox">？</div>
+      <div class="keypad" id="keypad">
+        <button class="key" onclick="press('1')">1</button>
+        <button class="key" onclick="press('2')">2</button>
+        <button class="key" onclick="press('3')">3</button>
+        <button class="key" onclick="press('4')">4</button>
+        <button class="key" onclick="press('5')">5</button>
+        <button class="key" onclick="press('6')">6</button>
+        <button class="key" onclick="press('7')">7</button>
+        <button class="key" onclick="press('8')">8</button>
+        <button class="key" onclick="press('9')">9</button>
+        <button class="key del" onclick="press('del')">⌫</button>
+        <button class="key" onclick="press('0')">0</button>
+        <button class="key ok" onclick="submit()">✓</button>
+      </div>
+      <div class="feedback hidden" id="feedback"></div>
+      <button class="nextbtn hidden" id="nextbtn" onclick="next()">下一題 →</button>
+    </div>
+  </div>
+
+  <div id="result" class="hidden">
+    <button class="backbtn" onclick="goHome()">← 返主頁</button>
+    <div class="card result">
+      <h2 id="resultTitle" style="font-size:28px;margin:0;"></h2>
+      <div class="score" id="resultScore"></div>
+      <p id="resultMsg"></p>
+      <div id="wrongList"></div>
+      <button class="nextbtn" onclick="goHome()">揀下一關</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ===== 出題邏輯（純函數，可獨立測試）===== */
+function ri(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+/* 第一關：四則次序。所有除法整除，中途唔出現負數。 */
+function genStage1() {
+  var type = ri(1, 6), a, b, c, d, ans, expr, steps;
+  if (type === 1) {            // a + b × c
+    a = ri(3, 60); b = ri(3, 9); c = ri(3, 9);
+    ans = a + b * c; expr = a + " + " + b + " × " + c;
+    steps = "先乘後加：先計 " + b + " × " + c + " = " + (b * c) + "，再計 " + a + " + " + (b * c) + " = " + ans + "。";
+  } else if (type === 2) {     // a − b × c（保證 a > b×c）
+    b = ri(3, 9); c = ri(3, 9); a = b * c + ri(5, 60);
+    ans = a - b * c; expr = a + " − " + b + " × " + c;
+    steps = "先乘後減：先計 " + b + " × " + c + " = " + (b * c) + "，再計 " + a + " − " + (b * c) + " = " + ans + "。";
+  } else if (type === 3) {     // a × b + c × d
+    a = ri(3, 9); b = ri(3, 9); c = ri(3, 9); d = ri(3, 9);
+    ans = a * b + c * d; expr = a + " × " + b + " + " + c + " × " + d;
+    steps = "兩邊都係乘法，先計晒： " + a + " × " + b + " = " + (a * b) + "，" + c + " × " + d + " = " + (c * d) + "，再加：" + (a * b) + " + " + (c * d) + " = " + ans + "。";
+  } else if (type === 4) {     // a ÷ b + c（整除）
+    b = ri(3, 9); ans = ri(4, 12); a = b * ans; c = ri(5, 50);
+    expr = a + " ÷ " + b + " + " + c; ans = ans + c;
+    steps = "先除後加：先計 " + a + " ÷ " + b + " = " + (a / b) + "，再計 " + (a / b) + " + " + c + " = " + ans + "。";
+  } else if (type === 5) {     // a + b ÷ c（整除）
+    c = ri(3, 9); d = ri(4, 12); b = c * d; a = ri(5, 60);
+    ans = a + d; expr = a + " + " + b + " ÷ " + c;
+    steps = "先除後加：先計 " + b + " ÷ " + c + " = " + d + "，再計 " + a + " + " + d + " = " + ans + "。";
+  } else {                     // a × b − c ÷ d（整除，保證正數）
+    a = ri(6, 12); b = ri(4, 9); d = ri(3, 9);
+    var q = ri(3, Math.min(15, a * b - 5)); c = d * q;
+    ans = a * b - q; expr = a + " × " + b + " − " + c + " ÷ " + d;
+    steps = "先乘除後減： " + a + " × " + b + " = " + (a * b) + "，" + c + " ÷ " + d + " = " + q + "，再減：" + (a * b) + " − " + q + " = " + ans + "。";
+  }
+  return { text: expr + " = ?", answer: ans, explain: steps, word: false };
+}
+
+/* 第二關：括號優先。 */
+function genStage2() {
+  var type = ri(1, 6), a, b, c, d, ans, expr, steps;
+  if (type === 1) {            // (a + b) × c
+    a = ri(6, 40); b = ri(4, 30); c = ri(3, 9);
+    ans = (a + b) * c; expr = "(" + a + " + " + b + ") × " + c;
+    steps = "先計括號：" + a + " + " + b + " = " + (a + b) + "，再乘：" + (a + b) + " × " + c + " = " + ans + "。";
+  } else if (type === 2) {     // (a − b) × c
+    b = ri(4, 30); a = b + ri(5, 40); c = ri(3, 9);
+    ans = (a - b) * c; expr = "(" + a + " − " + b + ") × " + c;
+    steps = "先計括號：" + a + " − " + b + " = " + (a - b) + "，再乘：" + (a - b) + " × " + c + " = " + ans + "。";
+  } else if (type === 3) {     // (a + b) ÷ c（整除）
+    c = ri(3, 9); ans = ri(5, 15); var s = c * ans;
+    a = ri(5, s - 5); b = s - a;
+    expr = "(" + a + " + " + b + ") ÷ " + c;
+    steps = "先計括號：" + a + " + " + b + " = " + s + "，再除：" + s + " ÷ " + c + " = " + ans + "。";
+  } else if (type === 4) {     // a × (b + c) − d
+    a = ri(3, 9); b = ri(4, 20); c = ri(3, 15); d = ri(2, a * (b + c) - 5);
+    ans = a * (b + c) - d; expr = a + " × (" + b + " + " + c + ") − " + d;
+    steps = "先計括號：" + b + " + " + c + " = " + (b + c) + "；再乘：" + a + " × " + (b + c) + " = " + (a * (b + c)) + "；最後減：" + (a * (b + c)) + " − " + d + " = " + ans + "。";
+  } else if (type === 5) {     // (a − b) ÷ c + d（整除）
+    c = ri(3, 9); var q = ri(4, 14); b = ri(5, 40); a = b + c * q; d = ri(3, 40);
+    ans = q + d; expr = "(" + a + " − " + b + ") ÷ " + c + " + " + d;
+    steps = "先計括號：" + a + " − " + b + " = " + (a - b) + "；再除：" + (a - b) + " ÷ " + c + " = " + q + "；最後加：" + q + " + " + d + " = " + ans + "。";
+  } else {                     // a − (b + c × d)（保證正數）
+    c = ri(3, 9); d = ri(3, 9); b = ri(3, 30); a = b + c * d + ri(5, 60);
+    ans = a - (b + c * d); expr = a + " − (" + b + " + " + c + " × " + d + ")";
+    steps = "括號入面都要先乘後加：先計 " + c + " × " + d + " = " + (c * d) + "，括號 = " + b + " + " + (c * d) + " = " + (b + c * d) + "，再計 " + a + " − " + (b + c * d) + " = " + ans + "。";
+  }
+  return { text: expr + " = ?", answer: ans, explain: steps, word: false };
+}
+
+/* 第三關：高階思維應用題（2–3 步，要用括號諗）。 */
+function genStage3() {
+  var type = ri(1, 6), ans, text, steps;
+  if (type === 1) {            // 買嘢找續
+    var item = pick([["筆記簿", "本", 8, 25], ["原子筆", "枝", 4, 12], ["貼紙", "包", 6, 18], ["橡皮擦", "塊", 3, 9]]);
+    var price = ri(item[2], item[3]), n = ri(3, 8), total = price * n;
+    var pay = pick([50, 100, 100, 200]);
+    if (total >= pay) { pay = total + pick([10, 20, 50]); }
+    ans = pay - total;
+    text = "小明買咗 " + n + " " + item[1] + "「" + item[0] + "」，每" + item[1] + " " + price + " 元，俾咗 " + pay + " 元。應找回幾多錢？（只寫數字，單位：元）";
+    steps = "先求總價：" + price + " × " + n + " = " + total + "（元）。\n再求找續：" + pay + " − " + total + " = " + ans + "（元）。\n列式：" + pay + " − " + price + " × " + n + " = " + ans + "。";
+  } else if (type === 2) {     // 合併再平均分
+    var people = ri(3, 8), each = ri(4, 15), total2 = people * each;
+    var x = ri(5, total2 - 5), y = total2 - x;
+    ans = each;
+    text = "甲有 " + x + " 粒糖，乙有 " + y + " 粒糖。兩個人將啲糖合埋，平均分俾 " + people + " 個小朋友，每人分到幾多粒？";
+    steps = "先求總數：" + x + " + " + y + " = " + total2 + "（粒）。\n再平均分：" + total2 + " ÷ " + people + " = " + ans + "（粒）。\n列式：(" + x + " + " + y + ") ÷ " + people + " = " + ans + "。";
+  } else if (type === 3) {     // 分組餘數：最多分幾組／餘幾多（問餘數）
+    var per = ri(4, 9), groups = ri(5, 15), rem = ri(1, per - 1);
+    var total3 = per * groups + rem;
+    ans = rem;
+    text = "有 " + total3 + " 個蘋果，每 " + per + " 個裝一盒，裝滿晒之後，仲餘下幾多個蘋果？";
+    steps = "先諗：" + total3 + " ÷ " + per + "，商係裝到幾多盒，餘數先係答案。\n" + per + " × " + groups + " = " + (per * groups) + "，" + total3 + " − " + (per * groups) + " = " + rem + "。\n所以餘下 " + rem + " 個。";
+  } else if (type === 4) {     // 兩步比較：買兩種嘢總共
+    var p1 = ri(5, 30), n1 = ri(2, 6), p2 = ri(4, 25), n2 = ri(2, 6);
+    ans = p1 * n1 + p2 * n2;
+    text = "媽媽買咗 " + n1 + " 盒牛奶，每盒 " + p1 + " 元；又買咗 " + n2 + " 包餅乾，每包 " + p2 + " 元。總共要俾幾多錢？（只寫數字，單位：元）";
+    steps = "先求牛奶：" + p1 + " × " + n1 + " = " + (p1 * n1) + "（元）。\n再求餅乾：" + p2 + " × " + n2 + " = " + (p2 * n2) + "（元）。\n最後相加：" + (p1 * n1) + " + " + (p2 * n2) + " = " + ans + "（元）。";
+  } else if (type === 5) {     // 逆向題：已知結果求原數
+    var start = ri(6, 40), mult = ri(2, 6), add = ri(3, 30);
+    var result = start * mult + add;
+    ans = start;
+    text = "一個數乘 " + mult + "，再加 " + add + "，結果係 " + result + "。呢個數係幾多？";
+    steps = "逆向諗，倒轉做：先減返 " + add + "：" + result + " − " + add + " = " + (result - add) + "。\n再除返 " + mult + "：" + (result - add) + " ÷ " + mult + " = " + ans + "。\n列式：(" + result + " − " + add + ") ÷ " + mult + " = " + ans + "。";
+  } else {                     // 剩低再分組
+    var perBox = ri(3, 8), boxes = ri(4, 12), used = ri(5, 40);
+    var left = perBox * boxes, total6 = left + used;
+    ans = boxes;
+    text = "圖書館有 " + total6 + " 本書，借出咗 " + used + " 本，剩低嘅書每 " + perBox + " 本放一格書架。要用幾多格書架？";
+    steps = "先求剩低幾多本：" + total6 + " − " + used + " = " + left + "（本）。\n再分組：" + left + " ÷ " + perBox + " = " + ans + "（格）。\n列式：(" + total6 + " − " + used + ") ÷ " + perBox + " = " + ans + "。";
+  }
+  return { text: text, answer: ans, explain: steps, word: true };
+}
+
+function genQuestion(stage) {
+  if (stage === 1) return genStage1();
+  if (stage === 2) return genStage2();
+  return genStage3();
+}
+/* ===== 出題邏輯完 ===== */
+
+/* ===== 介面邏輯 ===== */
+var state = null, timerId = null;
+
+function start(stage, mode) {
+  var total = (mode === "practice") ? 10 : 20;
+  var qs = [];
+  for (var i = 0; i < total; i++) qs.push(genQuestion(stage));
+  state = { stage: stage, mode: mode, qs: qs, idx: 0, correct: 0, wrong: [], input: "", seconds: 0, answered: false };
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  var t = document.getElementById("timer");
+  if (mode === "challenge") {
+    t.classList.remove("hidden"); t.textContent = "⏱ 0 秒";
+    clearInterval(timerId);
+    timerId = setInterval(function () {
+      state.seconds++;
+      t.textContent = "⏱ " + state.seconds + " 秒";
+    }, 1000);
+  } else {
+    t.classList.add("hidden");
+    clearInterval(timerId);
+  }
+  showQuestion();
+}
+
+function showQuestion() {
+  var q = state.qs[state.idx];
+  state.input = ""; state.answered = false;
+  document.getElementById("progress").textContent =
+    "第 " + state.stage + " 關・" + (state.mode === "practice" ? "練習模式" : "過關挑戰") +
+    "　第 " + (state.idx + 1) + " / " + state.qs.length + " 題";
+  var qEl = document.getElementById("question");
+  qEl.textContent = q.text;
+  qEl.className = "question" + (q.word ? " word" : "");
+  document.getElementById("answerbox").textContent = "？";
+  document.getElementById("feedback").classList.add("hidden");
+  document.getElementById("nextbtn").classList.add("hidden");
+  document.getElementById("keypad").classList.remove("hidden");
+}
+
+function press(k) {
+  if (!state || state.answered) return;
+  if (k === "del") state.input = state.input.slice(0, -1);
+  else if (state.input.length < 7) state.input += k;
+  document.getElementById("answerbox").textContent = state.input === "" ? "？" : state.input;
+}
+
+function submit() {
+  if (!state || state.answered || state.input === "") return;
+  state.answered = true;
+  var q = state.qs[state.idx];
+  var given = parseInt(state.input, 10);
+  var fb = document.getElementById("feedback");
+  if (given === q.answer) {
+    state.correct++;
+    fb.className = "feedback good";
+    fb.textContent = "✓ 答啱！\n" + q.explain;
+  } else {
+    state.wrong.push({ q: q, given: given });
+    fb.className = "feedback bad";
+    fb.textContent = "✗ 唔啱，你答咗 " + given + "，正確答案係 " + q.answer + "。\n" + q.explain;
+  }
+  document.getElementById("keypad").classList.add("hidden");
+  var nb = document.getElementById("nextbtn");
+  nb.textContent = (state.idx + 1 >= state.qs.length) ? "睇成績 →" : "下一題 →";
+  nb.classList.remove("hidden");
+}
+
+function next() {
+  state.idx++;
+  if (state.idx >= state.qs.length) showResult();
+  else showQuestion();
+}
+
+function showResult() {
+  clearInterval(timerId);
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+  var total = state.qs.length;
+  document.getElementById("resultScore").textContent = state.correct + " / " + total;
+  var title, msg;
+  if (state.mode === "challenge") {
+    if (state.correct >= 19) {
+      title = "🎉 過關！";
+      msg = "第 " + state.stage + " 關挑戰成功，用咗 " + state.seconds + " 秒。可以去下一關喇！";
+    } else {
+      title = "差少少！";
+      msg = "過關要答啱 19 題或以上，你今次答啱 " + state.correct + " 題，用咗 " + state.seconds + " 秒。睇吓下面錯題重溫，返去練習模式練熟再挑戰過。";
+    }
+  } else {
+    title = "練習完成！";
+    msg = "答啱 " + state.correct + " 題。睇明下面錯題嘅講解，準備好就去過關挑戰。";
+  }
+  document.getElementById("resultTitle").textContent = title;
+  document.getElementById("resultMsg").textContent = msg;
+  var wl = document.getElementById("wrongList");
+  wl.innerHTML = "";
+  if (state.wrong.length === 0) {
+    wl.innerHTML = "<p>全部答啱，冇錯題！👏</p>";
+  } else {
+    var h = document.createElement("h3");
+    h.textContent = "錯題重溫";
+    h.style.textAlign = "left";
+    wl.appendChild(h);
+    state.wrong.forEach(function (w) {
+      var d = document.createElement("div");
+      d.className = "wrong";
+      d.textContent = w.q.text + "\n你答：" + w.given + "　正確：" + w.q.answer + "\n" + w.q.explain;
+      wl.appendChild(d);
+    });
+  }
+}
+
+function goHome() {
+  clearInterval(timerId);
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
