@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基礎升級訓練</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif; background:#f4f7fb; color:#1c2b3a; }
+  .wrap { max-width:760px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { text-align:center; font-size:2rem; margin:12px 0 4px; }
+  .sub { text-align:center; color:#5a6b7c; margin-bottom:20px; }
+  .card { background:#fff; border-radius:18px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,.07); margin-bottom:16px; }
+  .levels { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:10px; }
+  button { font-family:inherit; cursor:pointer; border:none; border-radius:14px; }
+  .lvl { padding:14px 8px; background:#e8eff8; font-size:1rem; line-height:1.35; }
+  .lvl b { display:block; font-size:1.15rem; }
+  .lvl.sel { background:#2f6fd0; color:#fff; }
+  .modes { display:flex; gap:10px; margin-top:14px; }
+  .mode { flex:1; padding:14px; font-size:1.1rem; background:#eef3ea; }
+  .mode.sel { background:#3d9b4f; color:#fff; }
+  .start { width:100%; padding:16px; margin-top:14px; font-size:1.3rem; background:#f08c1e; color:#fff; font-weight:700; }
+  .meta { display:flex; justify-content:space-between; color:#5a6b7c; font-size:1rem; margin-bottom:8px; }
+  .q { font-size:2rem; text-align:center; padding:26px 8px; line-height:1.45; font-weight:600; }
+  .ans { text-align:center; font-size:2rem; min-height:52px; border:3px solid #cfdce9; border-radius:14px; padding:6px; margin-bottom:14px; background:#fbfdff; }
+  .pad { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .pad button { padding:18px 0; font-size:1.6rem; background:#e8eff8; }
+  .pad .ok { background:#3d9b4f; color:#fff; font-weight:700; }
+  .pad .del { background:#f6e3e3; }
+  .fb { margin-top:16px; padding:14px; border-radius:14px; font-size:1.1rem; line-height:1.55; display:none; }
+  .fb.good { background:#e6f5e9; display:block; }
+  .fb.bad { background:#fdecec; display:block; }
+  .next { width:100%; padding:15px; margin-top:12px; font-size:1.2rem; background:#2f6fd0; color:#fff; display:none; }
+  .hidden { display:none; }
+  .review li { margin:8px 0; font-size:1.05rem; line-height:1.5; }
+  .big { font-size:1.5rem; text-align:center; }
+  .note { color:#5a6b7c; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>基礎升級訓練</h1>
+  <div class="sub">每日 20 分鐘，逐級過關，唔好跳級</div>
+
+  <div class="card" id="home">
+    <div class="levels" id="levels"></div>
+    <div class="modes">
+      <button class="mode sel" id="mPractice">練習模式<br><small>10 題，即時講解</small></button>
+      <button class="mode" id="mChallenge">過關挑戰<br><small>20 題，計時驗收</small></button>
+    </div>
+    <button class="start" id="startBtn">開始</button>
+    <p class="note">過關標準：挑戰模式答對 19 至 20 題，連續兩次做到，先上上一級。過關後三日抽查一次，仍然做到先算真學識。</p>
+  </div>
+
+  <div class="card hidden" id="quiz">
+    <div class="meta"><span id="prog"></span><span id="timer"></span><span id="streak"></span></div>
+    <div class="q" id="question"></div>
+    <div class="ans" id="answerBox">？</div>
+    <div class="pad" id="pad"></div>
+    <div class="fb" id="feedback"></div>
+    <button class="next" id="nextBtn">下一題</button>
+  </div>
+
+  <div class="card hidden" id="result">
+    <div class="big" id="scoreLine"></div>
+    <p class="note" id="verdict"></p>
+    <h3>錯題重溫</h3>
+    <ul class="review" id="review"></ul>
+    <button class="start" id="againBtn">再做一次</button>
+    <button class="next" id="homeBtn" style="display:block">返主頁</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const LEVELS = [
+  {name:"第一級", desc:"數感地基"},
+  {name:"第二級", desc:"加減自動化"},
+  {name:"第三級", desc:"乘除意義"},
+  {name:"第四級", desc:"多位運算"},
+  {name:"第五級", desc:"分數・時間・單位"}
+];
+const ri = (a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick = arr=>arr[Math.floor(Math.random()*arr.length)];
+
+function gen(level){
+  let a,b,c;
+  if(level===1){
+    const t=ri(1,4);
+    if(t===1){ a=ri(2,9); return {q:a+" + ? = 10", ans:10-a, ex:"湊十朋友："+a+" 同 "+(10-a)+" 夾埋係 10。"}; }
+    if(t===2){ a=ri(6,9); b=ri(11-a,9); const need=10-a; return {q:a+" + "+b+" = ?", ans:a+b, ex:"湊十法："+a+" 先加 "+need+" 湊成 10，再加埋剩低嘅 "+(b-need)+"，即係 "+(a+b)+"。"}; }
+    if(t===3){ a=ri(11,18); b=ri(a-9,9); return {q:a+" − "+b+" = ?", ans:a-b, ex:"破十法："+a+" 拆做 10 同 "+(a-10)+"，10 − "+b+" = "+(10-b)+"，再加 "+(a-10)+"，即係 "+(a-b)+"。"}; }
+    a=ri(1,9); b=ri(0,9);
+    return {q:a+" 個十同 "+b+" 個一，合起來係幾多？", ans:a*10+b, ex:a+" 個十係 "+(a*10)+"，加 "+b+" 個一，即係 "+(a*10+b)+"。"};
+  }
+  if(level===2){
+    const t=ri(1,4);
+    if(t===1){ a=ri(26,89); b=ri(15,89); return {q:a+" + "+b+" = ?", ans:a+b, ex:"拆數心算："+a+" + "+(Math.floor(b/10)*10)+" = "+(a+Math.floor(b/10)*10)+"，再加 "+(b%10)+"，即係 "+(a+b)+"。"}; }
+    if(t===2){ a=ri(120,899); b=ri(60,a-40); return {q:a+" − "+b+" = ?", ans:a-b, ex:"用直式，個位唔夠減要向十位借 1。答案係 "+(a-b)+"。"}; }
+    if(t===3){ a=ri(135,780); b=ri(120,899); return {q:a+" + "+b+" = ?", ans:a+b, ex:"用直式對齊位值，滿十進一。答案係 "+(a+b)+"。"}; }
+    a=ri(21,98); b=ri(21,98); const est=Math.round(a/10)*10+Math.round(b/10)*10;
+    return {q:"估算（計到十位）："+a+" + "+b+" 大約係幾多？", ans:est, ex:a+" 約 "+(Math.round(a/10)*10)+"，"+b+" 約 "+(Math.round(b/10)*10)+"，合起來約 "+est+"。"};
+  }
+  if(level===3){
+    const t=ri(1,4);
+    if(t===1){ a=ri(2,9); b=ri(2,9); return {q:a+" × "+b+" = ?", ans:a*b, ex:"乘法表："+a+" 乘 "+b+" 等於 "+(a*b)+"。"}; }
+    if(t===2){ a=ri(2,9); b=ri(2,9); return {q:(a*b)+" ÷ "+a+" = ?", ans:b, ex:"諗返乘法："+a+" × "+b+" = "+(a*b)+"，所以答案係 "+b+"。"}; }
+    if(t===3){ a=ri(3,9); b=ri(3,9); c=ri(1,a-1); return {q:(a*b+c)+" ÷ "+a+"，餘數係幾多？", ans:c, ex:a+" × "+b+" = "+(a*b)+"，"+(a*b+c)+" − "+(a*b)+" = "+c+"，餘數係 "+c+"。"}; }
+    a=ri(3,9); b=ri(4,12);
+    return {q:"有 "+(a*b)+" 粒糖，平均分俾 "+a+" 人，每人幾多粒？", ans:b, ex:"平均分用除法："+(a*b)+" ÷ "+a+" = "+b+"。"};
+  }
+  if(level===4){
+    const t=ri(1,4);
+    if(t===1){ a=ri(23,289); b=ri(3,9); return {q:a+" × "+b+" = ?", ans:a*b, ex:"用直式逐位乘，記住進位。答案係 "+(a*b)+"。"}; }
+    if(t===2){ a=ri(3,9); b=ri(24,189); return {q:(a*b)+" ÷ "+a+" = ?", ans:b, ex:"用除法直式由高位開始分。答案係 "+b+"。"}; }
+    if(t===3){ a=ri(5,40); b=ri(2,9); c=ri(2,9); return {q:a+" + "+b+" × "+c+" = ?", ans:a+b*c, ex:"先乘除後加減："+b+" × "+c+" = "+(b*c)+"，再加 "+a+"，即係 "+(a+b*c)+"。"}; }
+    a=ri(3,9); b=ri(6,15); c=ri(5,a*b-5);
+    return {q:"每盒有 "+b+" 支筆，買 "+a+" 盒，再送出 "+c+" 支，剩幾多支？", ans:a*b-c, ex:"先計總數："+a+" × "+b+" = "+(a*b)+"，再減 "+c+"，剩 "+(a*b-c)+" 支。"};
+  }
+  const t=ri(1,4);
+  if(t===1){ const d=pick([2,3,4,5,6,8,10]); const n=ri(1,d-1); const total=d*ri(2,9); return {q:total+" 嘅 "+n+"/"+d+" 係幾多？", ans:total/d*n, ex:"先分一份："+total+" ÷ "+d+" = "+(total/d)+"，再乘 "+n+"，即係 "+(total/d*n)+"。"}; }
+  if(t===2){ const h=ri(9,16); const m1=pick([35,40,45,50,55]); const add=pick([20,25,30,35,40,45]); const end=h*60+m1+add; const eh=Math.floor(end/60), em=end%60;
+    const fmt=(x,y)=>x+":"+(y<10?"0":"")+y;
+    return {q:"由 "+fmt(h,m1)+" 到 "+fmt(eh,em)+"，經過幾多分鐘？", ans:add, ex:"跳步法：先跳到下一個鐘，再加剩低分鐘，合共 "+add+" 分鐘。"}; }
+  if(t===3){ const u=pick([["米","厘米",100],["公斤","克",1000],["升","毫升",1000],["小時","分鐘",60]]); a=ri(2,9);
+    return {q:a+" "+u[0]+" = 幾多"+u[1]+"？", ans:a*u[2], ex:"1 "+u[0]+" = "+u[2]+" "+u[1]+"，"+a+" × "+u[2]+" = "+(a*u[2])+"。"}; }
+  a=ri(2,9); b=ri(2,9);
+  return {q:"一條繩長 "+(a*b)+" 厘米，平均剪成 "+a+" 段，每段幾多厘米？", ans:b, ex:(a*b)+" ÷ "+a+" = "+b+" 厘米。"};
+}
+
+let level=1, mode="practice", qs=[], idx=0, correct=0, streak=0, input="", startTime=0, timerId=null, wrong=[];
+
+const $=id=>document.getElementById(id);
+const levelsEl=$("levels");
+LEVELS.forEach((L,i)=>{
+  const btn=document.createElement("button");
+  btn.className="lvl"+(i===0?" sel":"");
+  btn.innerHTML="<b>"+L.name+"</b>"+L.desc;
+  btn.onclick=()=>{ level=i+1; [...levelsEl.children].forEach((el,j)=>el.classList.toggle("sel",j===i)); };
+  levelsEl.appendChild(btn);
+});
+$("mPractice").onclick=()=>setMode("practice");
+$("mChallenge").onclick=()=>setMode("challenge");
+function setMode(m){ mode=m; $("mPractice").classList.toggle("sel",m==="practice"); $("mChallenge").classList.toggle("sel",m==="challenge"); }
+
+const pad=$("pad");
+[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].forEach(k=>{
+  const btn=document.createElement("button");
+  btn.textContent=k;
+  if(k==="✓") btn.className="ok";
+  if(k==="⌫") btn.className="del";
+  btn.onclick=()=>{
+    if(k==="⌫") input=input.slice(0,-1);
+    else if(k==="✓") submit();
+    else if(input.length<7) input+=k;
+    $("answerBox").textContent=input||"？";
+  };
+  pad.appendChild(btn);
+});
+document.addEventListener("keydown",e=>{
+  if($("quiz").classList.contains("hidden")) return;
+  if(/^[0-9]$/.test(e.key) && input.length<7){ input+=e.key; $("answerBox").textContent=input; }
+  else if(e.key==="Backspace"){ input=input.slice(0,-1); $("answerBox").textContent=input||"？"; }
+  else if(e.key==="Enter"){ if($("nextBtn").style.display==="block") next(); else submit(); }
+});
+
+function start(){
+  const n = mode==="practice"?10:20;
+  qs=[]; const seen=new Set();
+  while(qs.length<n){ const q=gen(level); if(seen.has(q.q)&&seen.size<200) continue; seen.add(q.q); qs.push(q); }
+  idx=0; correct=0; streak=0; wrong=[];
+  $("home").classList.add("hidden"); $("result").classList.add("hidden"); $("quiz").classList.remove("hidden");
+  startTime=Date.now();
+  clearInterval(timerId);
+  timerId=setInterval(()=>{ const s=Math.floor((Date.now()-startTime)/1000); $("timer").textContent="⏱ "+Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60); },500);
+  show();
+}
+function show(){
+  input=""; $("answerBox").textContent="？";
+  $("prog").textContent=LEVELS[level-1].name+"・第 "+(idx+1)+" / "+qs.length+" 題";
+  $("streak").textContent=streak>1?"🔥 連對 "+streak:"";
+  $("question").textContent=qs[idx].q;
+  $("feedback").className="fb"; $("feedback").textContent="";
+  $("nextBtn").style.display="none";
+}
+function submit(){
+  if(input==="") return;
+  const q=qs[idx], val=parseInt(input,10), ok=val===q.ans;
+  if(ok){ correct++; streak++; } else { streak=0; wrong.push({q:q.q, your:val, ans:q.ans, ex:q.ex}); }
+  if(mode==="practice"){
+    const fb=$("feedback");
+    fb.className="fb "+(ok?"good":"bad");
+    fb.textContent=(ok?"啱！":"唔啱，正確答案係 "+q.ans+"。")+q.ex;
+    $("nextBtn").style.display="block";
+    $("nextBtn").textContent=idx===qs.length-1?"睇結果":"下一題";
+  } else { next(); }
+}
+function next(){ idx++; if(idx>=qs.length) finish(); else show(); }
+$("nextBtn").onclick=next;
+$("startBtn").onclick=start;
+$("againBtn").onclick=start;
+$("homeBtn").onclick=()=>{ $("result").classList.add("hidden"); $("home").classList.remove("hidden"); };
+
+function finish(){
+  clearInterval(timerId);
+  const secs=Math.round((Date.now()-startTime)/1000);
+  $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+  $("scoreLine").textContent="答對 "+correct+" / "+qs.length+" 題・用時 "+Math.floor(secs/60)+" 分 "+(secs%60)+" 秒";
+  let v="";
+  if(mode==="challenge"){
+    v = correct>=19 ? "達到過關標準！連續兩次做到，就可以上上一級。" :
+        correct>=16 ? "好接近過關，睇吓錯題重溫，補返嗰幾類再挑戰。" :
+        "未過關，唔緊要。先用練習模式練熟呢一級，再嚟挑戰。";
+  } else {
+    v = correct>=9 ? "呢一級好熟，可以試吓過關挑戰。" : "睇吓錯題重溫，明白咗再做多次練習。";
+  }
+  $("verdict").textContent=v;
+  const ul=$("review"); ul.innerHTML="";
+  if(wrong.length===0){ ul.innerHTML="<li>全部答啱，叻！</li>"; }
+  wrong.forEach(w=>{
+    const li=document.createElement("li");
+    li.textContent=w.q+" 你答 "+w.your+"，正確係 "+w.ans+"。"+w.ex;
+    ul.appendChild(li);
+  });
+}
+</script>
+</body>
+</html>
