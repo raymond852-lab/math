@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>基礎升級訓練 第二版・加減速度特訓</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#ffffff; --ink:#1d2a3a; --muted:#63738a;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --green:#15803d; --red:#dc2626;
+    --amber:#b45309; --line:#dbe4f0; --soft:#eaf1fe;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:20px 16px 48px;}
+  header{text-align:center; padding:18px 0 8px;}
+  .badge{
+    display:inline-block; background:var(--soft); color:var(--blue-dark);
+    border:1px solid #c7dbfd; border-radius:999px; padding:3px 14px;
+    font-size:14px; font-weight:700; letter-spacing:.08em;
+  }
+  h1{font-size:32px; margin:12px 0 4px; line-height:1.25;}
+  .sub{color:var(--muted); margin:0 0 6px; font-size:16px;}
+  .links{font-size:14px; margin:8px 0 0;}
+  .links a{color:var(--blue); text-decoration:none; font-weight:600;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px; margin-top:18px; box-shadow:0 4px 18px rgba(29,42,58,.05);
+  }
+  .card h2{margin:0 0 8px; font-size:20px;}
+  .card p{margin:6px 0; color:var(--muted);}
+  .levels{display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px;}
+  @media(min-width:620px){ .levels{grid-template-columns:1fr 1fr;} }
+  .level-btn{
+    text-align:left; background:#fff; border:2px solid var(--line); border-radius:16px;
+    padding:16px; cursor:pointer; font:inherit; color:var(--ink); width:100%;
+  }
+  .level-btn:hover{border-color:#a9c4f5;}
+  .level-btn.selected{border-color:var(--blue); background:var(--soft);}
+  .level-btn .lv{font-size:13px; font-weight:800; color:var(--blue); letter-spacing:.1em;}
+  .level-btn .name{font-size:20px; font-weight:800; margin:2px 0;}
+  .level-btn .desc{font-size:14px; color:var(--muted);}
+  .level-btn .meta{font-size:13px; color:var(--muted); margin-top:8px;}
+  .done-tag{color:var(--green); font-weight:800;}
+  .mode-row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px;}
+  .mode-btn{
+    border:0; border-radius:16px; padding:18px 12px; cursor:pointer; font:inherit;
+    font-size:19px; font-weight:800; color:#fff; background:var(--blue);
+  }
+  .mode-btn:active{background:var(--blue-dark);}
+  .mode-btn.speed{background:#0f766e;}
+  .mode-btn small{display:block; font-size:13px; font-weight:600; opacity:.9; margin-top:3px;}
+  .hidden{display:none !important;}
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .quiz-title{font-weight:800; font-size:18px;}
+  .timer{font-variant-numeric:tabular-nums; font-weight:800; font-size:18px; color:var(--blue-dark);}
+  .progress{height:10px; background:#e5ecf6; border-radius:999px; overflow:hidden; margin:14px 0 6px;}
+  .progress > div{height:100%; width:0%; background:var(--blue); border-radius:999px; transition:width .25s;}
+  .progress-text{font-size:14px; color:var(--muted); text-align:right;}
+  .question{
+    text-align:center; font-size:52px; font-weight:800; letter-spacing:.02em;
+    padding:26px 8px 8px; font-variant-numeric:tabular-nums; word-break:break-all;
+  }
+  @media(max-width:480px){ .question{font-size:42px;} h1{font-size:27px;} }
+  .answer-box{
+    margin:10px auto 4px; width:min(280px,90%); min-height:64px; border:3px solid var(--line);
+    border-radius:16px; display:flex; align-items:center; justify-content:center;
+    font-size:38px; font-weight:800; font-variant-numeric:tabular-nums; background:#fbfdff;
+  }
+  .answer-box.empty{color:#b7c3d4;}
+  .feedback{min-height:30px; text-align:center; font-size:19px; font-weight:800; margin-top:10px;}
+  .feedback.ok{color:var(--green);}
+  .feedback.bad{color:var(--red);}
+  .explain{
+    background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:14px;
+    padding:13px 16px; margin-top:10px; font-size:17px; text-align:center;
+  }
+  .hint{
+    background:var(--soft); border:1px solid #c7dbfd; color:var(--blue-dark);
+    border-radius:14px; padding:12px 16px; margin-top:10px; font-size:16px; text-align:center;
+  }
+  .keypad{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px;
+    max-width:380px; margin:18px auto 0;
+  }
+  .key{
+    border:1px solid var(--line); background:#fff; border-radius:14px; padding:16px 0;
+    font:inherit; font-size:26px; font-weight:800; cursor:pointer; color:var(--ink);
+    font-variant-numeric:tabular-nums;
+  }
+  .key:active{background:var(--soft);}
+  .key.fn{font-size:17px; color:var(--muted);}
+  .key.submit{background:var(--blue); color:#fff; border-color:var(--blue); font-size:20px;}
+  .key.submit:active{background:var(--blue-dark);}
+  .key:disabled{opacity:.45; cursor:default;}
+  .row-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;}
+  .btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:11px 22px; font:inherit; font-size:16px; font-weight:700; cursor:pointer;
+  }
+  .btn.primary{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .btn:active{filter:brightness(.96);}
+  .result-big{text-align:center; font-size:44px; font-weight:900; margin:8px 0 0;}
+  .result-sub{text-align:center; color:var(--muted); margin:4px 0 0;}
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px;}
+  .stat{background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:14px 6px; text-align:center;}
+  .stat .v{font-size:24px; font-weight:900; font-variant-numeric:tabular-nums;}
+  .stat .k{font-size:13px; color:var(--muted); margin-top:2px;}
+  .verdict{border-radius:14px; padding:14px 16px; margin-top:16px; font-size:16px; text-align:center; font-weight:700;}
+  .verdict.pass{background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;}
+  .verdict.near{background:#fffbeb; border:1px solid #fde68a; color:#92400e;}
+  .verdict.retry{background:#fef2f2; border:1px solid #fecaca; color:#991b1b;}
+  .wrong-list{margin-top:16px;}
+  .wrong-list h3{margin:0 0 8px; font-size:17px;}
+  .wrong-item{
+    border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-bottom:8px;
+    font-size:16px; background:#fbfdff;
+  }
+  .wrong-item .wexp{color:var(--muted); font-size:14px; margin-top:3px;}
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">第二版</span>
+    <h1>基礎升級訓練<br>加減速度特訓</h1>
+    <p class="sub">先練到唔使逐個數，再慢慢快。每日 8 至 10 分鐘就夠。</p>
+    <p class="links">
+      <a href="foundation-training.html">第一版：五級基礎升級訓練</a>
+      ｜
+      <a href="four-operations.html">四則運算挑戰</a>
+    </p>
+  </header>
+
+  <!-- 揀關 -->
+  <section id="home" class="card">
+    <h2>揀一關開始</h2>
+    <p>由第一關開始，逐關過。練習模式唔計時，錯咗有拆法睇；速度模式做 20 題，連續兩次答啱最少 19 題兼達到時間目標，先算真正過關。</p>
+    <div id="levels" class="levels"></div>
+    <div class="mode-row">
+      <button class="mode-btn" id="btn-practice">練習模式<small>10 題・唔計時・有提示同拆法</small></button>
+      <button class="mode-btn speed" id="btn-speed">速度模式<small>20 題・計時・挑戰過關</small></button>
+    </div>
+  </section>
+
+  <!-- 答題 -->
+  <section id="quiz" class="card hidden">
+    <div class="quiz-top">
+      <span class="quiz-title" id="quiz-title"></span>
+      <span class="timer" id="timer"></span>
+    </div>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="question" id="question"></div>
+    <div class="answer-box empty" id="answer-box">?</div>
+    <div class="feedback" id="feedback"></div>
+    <div class="hint hidden" id="hint"></div>
+    <div class="explain hidden" id="explain"></div>
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key fn" data-k="clear">清除</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key fn" data-k="back">⌫</button>
+      <button class="key fn" data-k="hint" id="key-hint">提示</button>
+      <button class="key submit" data-k="submit" style="grid-column:span 2;">確定</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn primary hidden" id="btn-next">下一題</button>
+      <button class="btn" id="btn-quit">返去揀關</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="result" class="card hidden">
+    <h2 style="text-align:center;" id="result-title"></h2>
+    <div class="result-big" id="result-score"></div>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="stat-grid">
+      <div class="stat"><div class="v" id="stat-time">–</div><div class="k">總時間</div></div>
+      <div class="stat"><div class="v" id="stat-avg">–</div><div class="k">平均每題</div></div>
+      <div class="stat"><div class="v" id="stat-streak">–</div><div class="k">連續達標</div></div>
+    </div>
+    <div class="verdict" id="verdict"></div>
+    <div class="wrong-list hidden" id="wrong-list">
+      <h3>錯題重溫（睇一次拆法先）</h3>
+      <div id="wrong-items"></div>
+    </div>
+    <div class="row-btns">
+      <button class="btn primary" id="btn-again">再做一次</button>
+      <button class="btn" id="btn-home">返去揀關</button>
+    </div>
+  </section>
+
+  <footer>題目每次隨機生成，唔使背答案。進度只會儲喺呢部裝置入面。</footer>
+</div>
+
+<script>
+"use strict";
+/* GEN_START */
+function rnd(min, max){ return Math.floor(Math.random() * (max - min + 1)) + min; }
+function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+var LEVELS = [
+  { id:1, name:"補數反應", desc:"10、20、100 嘅補數，練到見到就答到", target:60 },
+  { id:2, name:"20 以內湊十、破十", desc:"例如 8＋7、15－8，唔再逐個數", target:75 },
+  { id:3, name:"進位加法", desc:"先加十位、再加個位，例如 47＋38", target:90 },
+  { id:4, name:"退位減法", desc:"拆減數逐部分減，例如 52－27", target:90 },
+  { id:5, name:"兩三位混合", desc:"加減混合，仲有接近整百嘅補償法", target:120 }
+];
+
+function genLevel1(){
+  var type = pick(["to10","to20","to100","to100","front10"]);
+  var a, target;
+  if(type === "to10"){ a = rnd(1,9); target = 10; }
+  else if(type === "front10"){ a = rnd(1,9); target = 10; }
+  else if(type === "to20"){ a = rnd(11,19); target = 20; }
+  else { a = rnd(21,89); if(a % 10 === 0) a += rnd(1,9); target = 100; }
+  var ans = target - a;
+  var text = (type === "front10") ? ("□ ＋ " + a + " ＝ 10") : (a + " ＋ □ ＝ " + target);
+  var hint, explain;
+  if(target === 100){
+    var ones = a % 10, tens = a - ones;
+    hint = "先諗個位要加幾多先到下一個整十，再諗去到 100。";
+    explain = a + " 先加 " + (10 - ones) + " 去到 " + (tens + 10) +
+              "，再加 " + (100 - tens - 10) + " 去到 100，所以答案係 " +
+              (10 - ones) + " ＋ " + (100 - tens - 10) + " ＝ " + ans + "。";
+  } else {
+    hint = "諗下 " + a + " 距離 " + target + " 仲差幾多。";
+    explain = target + " － " + a + " ＝ " + ans + "，所以要填 " + ans + "。";
+  }
+  return { kind:"complement", a:a, target:target, text:text, answer:ans, hint:hint, explain:explain };
+}
+
+function genLevel2(){
+  if(Math.random() < 0.5){
+    var a = rnd(6,9), b = rnd(5,9);
+    if(a + b <= 10) b = 11 - a + rnd(0,2);
+    var need = 10 - a, rest = b - need;
+    return { kind:"add", a:a, b:b, text:a + " ＋ " + b + " ＝ □", answer:a + b,
+      hint:"先將 " + a + " 湊成 10，要喺 " + b + " 度拎幾多？",
+      explain:a + " ＋ " + b + " ＝ " + a + " ＋ " + need + " ＋ " + rest +
+              " ＝ 10 ＋ " + rest + " ＝ " + (a + b) + "。" };
+  }
+  var s = rnd(6,9);
+  var m = 10 + rnd(1, s - 1);
+  var toTen = m - 10, rest2 = s - toTen;
+  return { kind:"sub", a:m, b:s, text:m + " － " + s + " ＝ □", answer:m - s,
+    hint:"先減到 10：" + m + " 減幾多會變成 10？",
+    explain:m + " － " + s + " ＝ " + m + " － " + toTen + " － " + rest2 +
+            " ＝ 10 － " + rest2 + " ＝ " + (m - s) + "。" };
+}
+
+function genLevel3(){
+  if(Math.random() < 0.4){
+    var aOnes = rnd(3,9);
+    var a = rnd(2,8) * 10 + aOnes;
+    var b = rnd(11 - aOnes, 9);
+    var need = 10 - aOnes, rest = b - need, round = a + need;
+    return { kind:"add", a:a, b:b, text:a + " ＋ " + b + " ＝ □", answer:a + b,
+      hint:"先將 " + a + " 湊成整十，要加幾多？",
+      explain:a + " ＋ " + b + " ＝ " + a + " ＋ " + need + " ＋ " + rest +
+              " ＝ " + round + " ＋ " + rest + " ＝ " + (a + b) + "。" };
+  }
+  var xOnes = rnd(3,9);
+  var x = rnd(3,8) * 10 + xOnes;
+  var y = rnd(2,6) * 10 + rnd(11 - xOnes, 9);
+  var yTens = y - (y % 10), yOnes = y % 10, mid = x + yTens;
+  return { kind:"add", a:x, b:y, text:x + " ＋ " + y + " ＝ □", answer:x + y,
+    hint:"將 " + y + " 拆成 " + yTens + " 同 " + yOnes + "，先加十位。",
+    explain:x + " ＋ " + y + " ＝ " + x + " ＋ " + yTens + " ＋ " + yOnes +
+            " ＝ " + mid + " ＋ " + yOnes + " ＝ " + (x + y) + "。" };
+}
+
+function genLevel4(){
+  if(Math.random() < 0.4){
+    var a = rnd(31,89), b = rnd(4,9);
+    if((a % 10) >= b) a = a - (a % 10) + rnd(0, b - 1);
+    var toTen = a % 10, rest = b - toTen, round = a - toTen;
+    var explain = (toTen === 0)
+      ? (a + " － " + b + "：個位唔夠減，借一個十，10 － " + b + " ＝ " + (10 - b) +
+         "，所以答案係 " + (a - b) + "。")
+      : (a + " － " + b + " ＝ " + a + " － " + toTen + " － " + rest +
+         " ＝ " + round + " － " + rest + " ＝ " + (a - b) + "。");
+    return { kind:"sub", a:a, b:b, text:a + " － " + b + " ＝ □", answer:a - b,
+      hint:"先減到整十：" + a + " 減幾多會變成 " + round + "？", explain:explain };
+  }
+  var xOnes = rnd(0,7);
+  var x = rnd(5,9) * 10 + xOnes;
+  var y = rnd(2, Math.floor(x / 10) - 2) * 10 + rnd(xOnes + 1, 9);
+  var yTens = y - (y % 10), yOnes = y % 10, mid = x - yTens;
+  return { kind:"sub", a:x, b:y, text:x + " － " + y + " ＝ □", answer:x - y,
+    hint:"將 " + y + " 拆成 " + yTens + " 同 " + yOnes + "，先減十位。",
+    explain:x + " － " + y + " ＝ " + x + " － " + yTens + " － " + yOnes +
+            " ＝ " + mid + " － " + yOnes + " ＝ " + (x - y) + "。" };
+}
+
+function genLevel5(){
+  var type = pick(["compAdd","compSub","bigAdd","bigSub","mixAdd","mixSub"]);
+  var a, b, hint, explain;
+  if(type === "compAdd"){
+    var base = pick([100,200,300]);
+    a = base - rnd(1,4); b = rnd(35,89);
+    var diff = base - a;
+    hint = a + " 好接近 " + base + "，可以先當 " + base + " 嚟加，最後先扣返。";
+    explain = a + " ＋ " + b + " ＝ " + base + " ＋ " + b + " － " + diff +
+              " ＝ " + (base + b) + " － " + diff + " ＝ " + (a + b) + "。";
+    return { kind:"add", a:a, b:b, text:a + " ＋ " + b + " ＝ □", answer:a + b, hint:hint, explain:explain };
+  }
+  if(type === "compSub"){
+    a = pick([203,302,405,501,604]) + rnd(0,6); b = rnd(38,89);
+    if(b % 10 === 0) b += rnd(1,9);
+    var roundB = Math.ceil(b / 10) * 10, over = roundB - b;
+    hint = "將 " + b + " 當成 " + roundB + " 嚟減，減多咗嘅要加返。";
+    explain = a + " － " + b + " ＝ " + a + " － " + roundB + " ＋ " + over +
+              " ＝ " + (a - roundB) + " ＋ " + over + " ＝ " + (a - b) + "。";
+    return { kind:"sub", a:a, b:b, text:a + " － " + b + " ＝ □", answer:a - b, hint:hint, explain:explain };
+  }
+  if(type === "bigAdd" || type === "mixAdd"){
+    a = (type === "bigAdd") ? rnd(145,689) : rnd(56,98);
+    b = rnd(47,268);
+    var bH = Math.floor(b / 100) * 100, bT = Math.floor((b % 100) / 10) * 10, bO = b % 10;
+    var parts = [bH, bT, bO].filter(function(v){ return v > 0; });
+    var steps = [], cur = a;
+    parts.forEach(function(p){ steps.push(cur + " ＋ " + p + " ＝ " + (cur + p)); cur += p; });
+    hint = "將 " + b + " 拆成百位、十位、個位，逐部分加。";
+    explain = a + " ＋ " + b + "：" + steps.join("；") + "。答案係 " + (a + b) + "。";
+    return { kind:"add", a:a, b:b, text:a + " ＋ " + b + " ＝ □", answer:a + b, hint:hint, explain:explain };
+  }
+  a = (type === "bigSub") ? rnd(325,895) : rnd(145,389);
+  b = rnd(58, Math.min(468, a - 25));
+  var sH = Math.floor(b / 100) * 100, sT = Math.floor((b % 100) / 10) * 10, sO = b % 10;
+  var sparts = [sH, sT, sO].filter(function(v){ return v > 0; });
+  var ssteps = [], scur = a;
+  sparts.forEach(function(p){ ssteps.push(scur + " － " + p + " ＝ " + (scur - p)); scur -= p; });
+  hint = "將 " + b + " 拆成百位、十位、個位，逐部分減。";
+  explain = a + " － " + b + "：" + ssteps.join("；") + "。答案係 " + (a - b) + "。";
+  return { kind:"sub", a:a, b:b, text:a + " － " + b + " ＝ □", answer:a - b, hint:hint, explain:explain };
+}
+
+var GENERATORS = { 1:genLevel1, 2:genLevel2, 3:genLevel3, 4:genLevel4, 5:genLevel5 };
+function genQuestion(levelId){ return GENERATORS[levelId](); }
+/* GEN_END */
+
+/* ---------- UI ---------- */
+var selectedLevel = 1;
+var mode = "practice";           /* practice | speed */
+var queue = [];                  /* 待答題目 */
+var current = null;
+var input = "";
+var answered = 0, correct = 0, totalPlanned = 10;
+var wrongs = [];
+var startTime = 0, timerInt = null, elapsedSec = 0;
+var locked = false;
+var retriesAdded = 0;
+
+function $(id){ return document.getElementById(id); }
+function fmtTime(sec){
+  sec = Math.round(sec);
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m > 0 ? (m + " 分 " + (s < 10 ? "0" : "") + s + " 秒") : (s + " 秒");
+}
+function loadProgress(){
+  try { return JSON.parse(localStorage.getItem("foundationV2Progress") || "{}"); }
+  catch(e){ return {}; }
+}
+function saveProgress(p){
+  try { localStorage.setItem("foundationV2Progress", JSON.stringify(p)); } catch(e){}
+}
+
+function renderLevels(){
+  var prog = loadProgress();
+  var box = $("levels");
+  box.innerHTML = "";
+  LEVELS.forEach(function(lv){
+    var st = prog[lv.id] || {};
+    var btn = document.createElement("button");
+    btn.className = "level-btn" + (lv.id === selectedLevel ? " selected" : "");
+    var status = "";
+    if((st.streak || 0) >= 2) status = '<span class="done-tag">✓ 已過關</span>';
+    else if((st.streak || 0) === 1) status = "連續達標 1 次，再達標一次就過關";
+    else status = "未過關";
+    if(st.best) status += "・最佳 " + fmtTime(st.best);
+    btn.innerHTML =
+      '<div class="lv">第 ' + lv.id + ' 關</div>' +
+      '<div class="name">' + lv.name + '</div>' +
+      '<div class="desc">' + lv.desc + '</div>' +
+      '<div class="meta">速度目標：20 題 ' + fmtTime(lv.target) + ' 內・' + status + '</div>';
+    btn.onclick = function(){ selectedLevel = lv.id; renderLevels(); };
+    box.appendChild(btn);
+  });
+}
+
+function show(id){
+  ["home","quiz","result"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+
+function startQuiz(m){
+  mode = m;
+  totalPlanned = (mode === "speed") ? 20 : 10;
+  queue = [];
+  for(var i = 0; i < totalPlanned; i++) queue.push(genQuestion(selectedLevel));
+  answered = 0; correct = 0; wrongs = []; retriesAdded = 0;
+  var lv = LEVELS[selectedLevel - 1];
+  $("quiz-title").textContent = "第 " + lv.id + " 關・" + lv.name +
+    (mode === "speed" ? "（速度模式）" : "（練習模式）");
+  $("key-hint").style.display = (mode === "speed") ? "none" : "";
+  show("quiz");
+  startTime = Date.now(); elapsedSec = 0;
+  clearInterval(timerInt);
+  $("timer").textContent = (mode === "speed") ? "0 秒" : "";
+  if(mode === "speed"){
+    timerInt = setInterval(function(){
+      elapsedSec = (Date.now() - startTime) / 1000;
+      $("timer").textContent = fmtTime(elapsedSec);
+    }, 250);
+  }
+  nextQuestion();
+}
+
+function nextQuestion(){
+  if(queue.length === 0){ finishQuiz(); return; }
+  current = queue.shift();
+  input = ""; locked = false;
+  $("question").textContent = current.text;
+  $("feedback").textContent = "";
+  $("feedback").className = "feedback";
+  $("hint").classList.add("hidden");
+  $("explain").classList.add("hidden");
+  $("btn-next").classList.add("hidden");
+  updateAnswerBox();
+  updateProgress();
+  setKeysEnabled(true);
+}
+
+function updateProgress(){
+  var done = answered, total = answered + queue.length + (current ? 1 : 0);
+  var pct = total > 0 ? Math.round(done / total * 100) : 0;
+  $("progress-bar").style.width = pct + "%";
+  $("progress-text").textContent = "已完成 " + done + " 題" +
+    (mode === "practice" && retriesAdded > 0 ? "（包括重練題）" : "");
+}
+
+function updateAnswerBox(){
+  var box = $("answer-box");
+  box.textContent = input === "" ? "?" : input;
+  box.classList.toggle("empty", input === "");
+}
+
+function setKeysEnabled(on){
+  var keys = document.querySelectorAll(".key");
+  keys.forEach(function(k){ k.disabled = !on; });
+}
+
+function pressKey(k){
+  if(locked && k !== "submit") return;
+  if(k >= "0" && k <= "9"){
+    if(input.length < 4) input += k;
+    updateAnswerBox();
+  } else if(k === "back"){
+    input = input.slice(0, -1); updateAnswerBox();
+  } else if(k === "clear"){
+    input = ""; updateAnswerBox();
+  } else if(k === "hint"){
+    if(mode === "practice" && current){
+      $("hint").textContent = "提示：" + current.hint;
+      $("hint").classList.remove("hidden");
+    }
+  } else if(k === "submit"){
+    submitAnswer();
+  }
+}
+
+function submitAnswer(){
+  if(locked || !current || input === "") return;
+  var val = parseInt(input, 10);
+  var isRight = (val === current.answer);
+  answered++;
+  if(isRight) correct++;
+  else wrongs.push({ q:current, given:val });
+
+  if(mode === "speed"){
+    /* 速度模式即刻下一題，錯題留返最後重溫 */
+    if(queue.length === 0){ finishQuiz(); }
+    else nextQuestion();
+    return;
+  }
+
+  /* 練習模式：即時回饋＋拆法 */
+  locked = true;
+  setKeysEnabled(false);
+  var fb = $("feedback");
+  if(isRight){
+    fb.textContent = "✓ 答啱！";
+    fb.className = "feedback ok";
+  } else {
+    fb.textContent = "✗ 唔啱，你答 " + val + "，正確答案係 " + current.answer + "。";
+    fb.className = "feedback bad";
+    /* 錯題之後再出同類題重練，最多加 5 題 */
+    if(retriesAdded < 5){
+      var retry = genQuestion(selectedLevel);
+      queue.splice(Math.min(2, queue.length), 0, retry);
+      retriesAdded++;
+    }
+  }
+  $("explain").textContent = "拆法：" + current.explain;
+  $("explain").classList.remove("hidden");
+  $("btn-next").textContent = (queue.length === 0) ? "睇結果" : "下一題";
+  $("btn-next").classList.remove("hidden");
+  updateProgress();
+}
+
+function finishQuiz(){
+  clearInterval(timerInt);
+  elapsedSec = (Date.now() - startTime) / 1000;
+  var lv = LEVELS[selectedLevel - 1];
+  var prog = loadProgress();
+  var st = prog[lv.id] || { streak:0, best:null };
+  var verdict = $("verdict");
+
+  $("result-title").textContent = "第 " + lv.id + " 關・" + lv.name +
+    (mode === "speed" ? "（速度模式）" : "（練習模式）");
+  $("result-score").textContent = correct + " / " + answered;
+  $("result-sub").textContent = (mode === "speed")
+    ? "目標：答啱最少 19 題，兼 " + fmtTime(lv.target) + " 內完成"
+    : "練習完成，睇埋錯題拆法就記得更穩。";
+  $("stat-time").textContent = fmtTime(elapsedSec);
+  $("stat-avg").textContent = answered > 0 ? (elapsedSec / answered).toFixed(1) + " 秒" : "–";
+
+  if(mode === "speed"){
+    var passScore = correct >= 19;
+    var passTime = elapsedSec <= lv.target;
+    if(passScore && passTime){
+      st.streak = (st.streak || 0) + 1;
+      if(!st.best || elapsedSec < st.best) st.best = Math.round(elapsedSec);
+      if(st.streak >= 2){
+        verdict.className = "verdict pass";
+        verdict.textContent = "🎉 連續兩次達標，呢關正式過關！" +
+          (lv.id < 5 ? "可以去下一關喇。" : "五關全部完成，加減已經好穩陣。");
+      } else {
+        verdict.className = "verdict pass";
+        verdict.textContent = "✓ 今次達標！再做一次速度模式，連續兩次達標就正式過關。";
+      }
+    } else {
+      st.streak = 0;
+      if(passScore && !passTime){
+        verdict.className = "verdict near";
+        verdict.textContent = "準確率夠，但時間未達標（目標 " + fmtTime(lv.target) +
+          "）。返練習模式練熟拆法，速度會自然上嚟，唔使心急。";
+      } else if(!passScore && passTime){
+        verdict.className = "verdict near";
+        verdict.textContent = "速度夠，但準確率未夠。先求準、後求快，返練習模式睇清楚錯題拆法。";
+      } else {
+        verdict.className = "verdict retry";
+        verdict.textContent = "未達標，唔緊要。先做練習模式，將拆法練到唔使諗，再嚟挑戰。";
+      }
+    }
+    prog[lv.id] = st;
+    saveProgress(prog);
+  } else {
+    verdict.className = "verdict near";
+    verdict.textContent = (correct === answered)
+      ? "全部答啱！可以試下速度模式，睇下時間達唔達標。"
+      : "做得好，錯題已經安排重練。睇完下面拆法，再做多一次練習。";
+  }
+  $("stat-streak").textContent = (st.streak || 0) + " 次";
+
+  var wl = $("wrong-list"), wi = $("wrong-items");
+  wi.innerHTML = "";
+  if(wrongs.length > 0){
+    wl.classList.remove("hidden");
+    wrongs.forEach(function(w){
+      var div = document.createElement("div");
+      div.className = "wrong-item";
+      div.innerHTML = w.q.text.replace("□", "<b>" + w.q.answer + "</b>") +
+        "（你答 " + w.given + "）" +
+        '<div class="wexp">拆法：' + w.q.explain + "</div>";
+      wi.appendChild(div);
+    });
+  } else {
+    wl.classList.add("hidden");
+  }
+  show("result");
+  renderLevels();
+}
+
+$("btn-practice").onclick = function(){ startQuiz("practice"); };
+$("btn-speed").onclick = function(){ startQuiz("speed"); };
+$("btn-next").onclick = function(){ nextQuestion(); };
+$("btn-quit").onclick = function(){ clearInterval(timerInt); show("home"); renderLevels(); };
+$("btn-again").onclick = function(){ startQuiz(mode); };
+$("btn-home").onclick = function(){ show("home"); renderLevels(); };
+document.querySelectorAll(".key").forEach(function(btn){
+  btn.addEventListener("click", function(){ pressKey(btn.getAttribute("data-k")); });
+});
+document.addEventListener("keydown", function(e){
+  if($("quiz").classList.contains("hidden")) return;
+  if(e.key >= "0" && e.key <= "9") pressKey(e.key);
+  else if(e.key === "Backspace") pressKey("back");
+  else if(e.key === "Enter"){
+    if(locked && mode === "practice") nextQuestion();
+    else pressKey("submit");
+  }
+});
+renderLevels();
+</script>
+</body>
+</html>
