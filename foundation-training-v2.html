@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>基礎升級訓練 第二版・加減速度特訓</title>
+<title>基礎升級訓練 第二版・加減多種方法特訓</title>
 <style>
   :root{
     --bg:#f4f7fb; --card:#ffffff; --ink:#1d2a3a; --muted:#63738a;
@@ -120,6 +120,12 @@
     font-size:16px; background:#fbfdff;
   }
   .wrong-item .wexp{color:var(--muted); font-size:14px; margin-top:3px;}
+  .mindset{background:#fff7ed;border-color:#fed7aa;}
+  .mindset ul{margin:8px 0 0;padding-left:22px;color:var(--ink);}
+  .mindset li{margin:6px 0;}
+  .mindset .ask{background:#fff;border:1px solid #fed7aa;border-radius:14px;padding:12px 16px;margin-top:12px;font-weight:700;}
+  .methods{margin:8px 0 0;padding-left:22px;text-align:left;}
+  .methods li{margin:6px 0;}
   footer{text-align:center; color:var(--muted); font-size:13px; margin-top:26px;}
 </style>
 </head>
@@ -127,8 +133,8 @@
 <div class="wrap">
   <header>
     <span class="badge">第二版</span>
-    <h1>基礎升級訓練<br>加減速度特訓</h1>
-    <p class="sub">先練到唔使逐個數，再慢慢快。每日 8 至 10 分鐘就夠。</p>
+    <h1>基礎升級訓練<br>加減多種方法特訓</h1>
+    <p class="sub">先理解、識揀方法、識檢查，再慢慢快。每日 8 至 10 分鐘就夠。</p>
     <p class="links">
       <a href="foundation-training.html">第一版：五級基礎升級訓練</a>
       ｜
@@ -136,13 +142,25 @@
     </p>
   </header>
 
+  <section class="card mindset">
+    <h2>數學思維重點</h2>
+    <p>慢同錯，唔等於蠢。數學能力可以透過理解、練習同修正慢慢建立。</p>
+    <ul>
+      <li><b>大腦可以成長：</b>未識只係未練通，唔係天生冇數學腦。</li>
+      <li><b>錯題係線索：</b>錯題話俾我哋知邊一步未穩，唔係羞恥。</li>
+      <li><b>方法唔只一種：</b>拆數、湊十、補償、數線、數上去，都可以係好方法。</li>
+      <li><b>先靈活，後速度：</b>先估大小、揀方法、計完檢查，熟練之後速度自然跟上。</li>
+    </ul>
+    <div class="ask">每題先問三句：答案大約係幾多？我想用邊種方法？計完點知合理？</div>
+  </section>
+
   <!-- 揀關 -->
   <section id="home" class="card">
     <h2>揀一關開始</h2>
-    <p>由第一關開始，逐關過。練習模式唔計時，錯咗有拆法睇；速度模式做 20 題，連續兩次答啱最少 19 題兼達到時間目標，先算真正過關。</p>
+    <p>由第一關開始，逐關過。練習模式唔計時，每題會顯示唔同解法；速度模式做 20 題，連續兩次答啱最少 19 題兼達到時間目標，先算真正過關。</p>
     <div id="levels" class="levels"></div>
     <div class="mode-row">
-      <button class="mode-btn" id="btn-practice">練習模式<small>10 題・唔計時・有提示同拆法</small></button>
+      <button class="mode-btn" id="btn-practice">練習模式<small>10 題・唔計時・有提示同多種解法</small></button>
       <button class="mode-btn speed" id="btn-speed">速度模式<small>20 題・計時・挑戰過關</small></button>
     </div>
   </section>
@@ -194,7 +212,7 @@
     </div>
     <div class="verdict" id="verdict"></div>
     <div class="wrong-list hidden" id="wrong-list">
-      <h3>錯題重溫（睇一次拆法先）</h3>
+      <h3>錯題重溫（睇唔同解法先）</h3>
       <div id="wrong-items"></div>
     </div>
     <div class="row-btns">
@@ -349,8 +367,74 @@ function genLevel5(){
   return { kind:"sub", a:a, b:b, text:a + " － " + b + " ＝ □", answer:a - b, hint:hint, explain:explain };
 }
 
+
+function roundUp10(n){ return Math.ceil(n / 10) * 10; }
+function splitParts(n){
+  var parts = [], place = 1, x = n;
+  while(x > 0){ var d = x % 10; if(d) parts.unshift(d * place); x = Math.floor(x / 10); place *= 10; }
+  return parts.length ? parts : [0];
+}
+function buildMethods(q){
+  var a = q.a, b = q.b, ans = q.answer, out = [];
+  if(q.kind === "complement"){
+    out.push("數上去：由 " + a + " 數到 " + q.target + "，相差 " + ans + "。");
+    out.push("用減法諗：" + q.target + " － " + a + " ＝ " + ans + "，所以空格填 " + ans + "。");
+    if(q.target === 100 && a % 10 !== 0){
+      var first = 10 - (a % 10), mid = a + first;
+      out.push("先湊整十：" + a + " ＋ " + first + " ＝ " + mid + "，再加 " + (100 - mid) + " 到 100，合共加 " + ans + "。");
+    } else {
+      out.push("湊十諗法：諗下邊個數同 " + a + " 合起來剛好係 " + q.target + "。");
+    }
+    return out;
+  }
+  if(q.kind === "add"){
+    var parts = splitParts(b), cur = a, steps = [];
+    parts.forEach(function(part){ steps.push(cur + " ＋ " + part + " ＝ " + (cur + part)); cur += part; });
+    out.push("拆數法：將 " + b + " 拆開逐部分加：" + steps.join("；") + "。");
+    if(b % 10 !== 0){
+      var rb = roundUp10(b), over = rb - b;
+      out.push("補償法：" + a + " ＋ " + b + " ＝ " + a + " ＋ " + rb + " － " + over + " ＝ " + (a + rb) + " － " + over + " ＝ " + ans + "。");
+    }
+    if(a % 10 !== 0 && (a % 10) + (b % 10) >= 10 && b >= 10 - (a % 10)){
+      var need = 10 - (a % 10), rest = b - need;
+      out.push("湊整十法：" + a + " ＋ " + b + " ＝ " + a + " ＋ " + need + " ＋ " + rest + " ＝ " + (a + need) + " ＋ " + rest + " ＝ " + ans + "。");
+    }
+    out.push("數線跳法：由 " + a + " 向右跳 " + b + "，到 " + ans + "；可以先跳整十，再跳個位。");
+    out.push("大小檢查：答案應該大過 " + a + "，大約係 " + ans + " 附近。");
+    return out;
+  }
+  /* subtraction */
+  var sparts = splitParts(b), scur = a, ssteps = [];
+  sparts.forEach(function(part){ ssteps.push(scur + " － " + part + " ＝ " + (scur - part)); scur -= part; });
+  out.push("拆減數法：將 " + b + " 拆開逐部分減：" + ssteps.join("；") + "。");
+  if(b % 10 !== 0){
+    var srb = roundUp10(b), sover = srb - b;
+    out.push("補償法：" + a + " － " + b + " ＝ " + a + " － " + srb + " ＋ " + sover + " ＝ " + (a - srb) + " ＋ " + sover + " ＝ " + ans + "。");
+  }
+  if(b < a){
+    var nextTen = roundUp10(b);
+    if(nextTen > b && nextTen < a){
+      out.push("數上去法：由 " + b + " 數到 " + nextTen + " 係 " + (nextTen - b) + "，再數到 " + a + " 係 " + (a - nextTen) + "，合共相差 " + ans + "。");
+    } else {
+      out.push("差距法：減法可以諗成 " + b + " 同 " + a + " 之間相差幾多，答案係 " + ans + "。");
+    }
+  }
+  out.push("直式檢查：如果用借位，要講出借咗一個十之後，十位變成幾多；唔好只計個位。");
+  out.push("大小檢查：答案一定細過 " + a + "，大約係 " + ans + " 附近；如果大過 " + a + "，一定計錯。");
+  return out;
+}
+function methodsHtml(q){
+  if(!q.methods) q.methods = buildMethods(q);
+  return "<b>唔同解法（揀最舒服一種）：</b><ol class=\"methods\">" +
+    q.methods.map(function(m){ return "<li>" + m + "</li>"; }).join("") + "</ol>";
+}
+
 var GENERATORS = { 1:genLevel1, 2:genLevel2, 3:genLevel3, 4:genLevel4, 5:genLevel5 };
-function genQuestion(levelId){ return GENERATORS[levelId](); }
+function genQuestion(levelId){
+  var q = GENERATORS[levelId]();
+  q.methods = buildMethods(q);
+  return q;
+}
 /* GEN_END */
 
 /* ---------- UI ---------- */
@@ -477,7 +561,7 @@ function pressKey(k){
     input = ""; updateAnswerBox();
   } else if(k === "hint"){
     if(mode === "practice" && current){
-      $("hint").textContent = "提示：" + current.hint;
+      $("hint").textContent = "先估答案大約幾多，再揀方法。提示：" + current.hint;
       $("hint").classList.remove("hidden");
     }
   } else if(k === "submit"){
@@ -508,7 +592,9 @@ function submitAnswer(){
     fb.textContent = "✓ 答啱！";
     fb.className = "feedback ok";
   } else {
-    fb.textContent = "✗ 唔啱，你答 " + val + "，正確答案係 " + current.answer + "。";
+    fb.textContent = (current.kind === "sub" && val > current.a)
+      ? "✗ 先檢查大小：減法答案唔會大過 " + current.a + "。正確答案係 " + current.answer + "。"
+      : "✗ 唔啱，你答 " + val + "，正確答案係 " + current.answer + "。錯題係線索，睇下邊一步未穩。";
     fb.className = "feedback bad";
     /* 錯題之後再出同類題重練，最多加 5 題 */
     if(retriesAdded < 5){
@@ -517,7 +603,7 @@ function submitAnswer(){
       retriesAdded++;
     }
   }
-  $("explain").textContent = "拆法：" + current.explain;
+  $("explain").innerHTML = methodsHtml(current);
   $("explain").classList.remove("hidden");
   $("btn-next").textContent = (queue.length === 0) ? "睇結果" : "下一題";
   $("btn-next").classList.remove("hidden");
@@ -537,7 +623,7 @@ function finishQuiz(){
   $("result-score").textContent = correct + " / " + answered;
   $("result-sub").textContent = (mode === "speed")
     ? "目標：答啱最少 19 題，兼 " + fmtTime(lv.target) + " 內完成"
-    : "練習完成，睇埋錯題拆法就記得更穩。";
+    : "練習完成，睇埋錯題嘅唔同解法就記得更穩。";
   $("stat-time").textContent = fmtTime(elapsedSec);
   $("stat-avg").textContent = answered > 0 ? (elapsedSec / answered).toFixed(1) + " 秒" : "–";
 
@@ -560,13 +646,13 @@ function finishQuiz(){
       if(passScore && !passTime){
         verdict.className = "verdict near";
         verdict.textContent = "準確率夠，但時間未達標（目標 " + fmtTime(lv.target) +
-          "）。返練習模式練熟拆法，速度會自然上嚟，唔使心急。";
+          "）。返練習模式練熟方法，速度會自然上嚟，唔使心急。";
       } else if(!passScore && passTime){
         verdict.className = "verdict near";
-        verdict.textContent = "速度夠，但準確率未夠。先求準、後求快，返練習模式睇清楚錯題拆法。";
+        verdict.textContent = "速度夠，但準確率未夠。先求準、後求快，返練習模式睇清楚錯題解法。";
       } else {
         verdict.className = "verdict retry";
-        verdict.textContent = "未達標，唔緊要。先做練習模式，將拆法練到唔使諗，再嚟挑戰。";
+        verdict.textContent = "未達標，唔緊要。先做練習模式，將方法練到唔使諗，再嚟挑戰。";
       }
     }
     prog[lv.id] = st;
@@ -588,7 +674,7 @@ function finishQuiz(){
       div.className = "wrong-item";
       div.innerHTML = w.q.text.replace("□", "<b>" + w.q.answer + "</b>") +
         "（你答 " + w.given + "）" +
-        '<div class="wexp">拆法：' + w.q.explain + "</div>";
+        '<div class="wexp">' + methodsHtml(w.q) + "</div>";
       wi.appendChild(div);
     });
   } else {
