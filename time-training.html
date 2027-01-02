@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時間計算訓練・開始／結束／經過時間</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --card:#fff; --ink:#1d2a3a; --muted:#63738a;
+    --blue:#2563eb; --blue-dark:#1d4ed8; --teal:#0f766e;
+    --green:#15803d; --red:#dc2626; --amber:#92400e;
+    --line:#dbe4f0; --soft:#eaf1fe;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;}
+  .wrap{max-width:760px; margin:0 auto; padding:20px 16px 48px;}
+  header{text-align:center; padding:18px 0 8px;}
+  .badge{display:inline-block; background:#ccfbf1; color:#115e59; border:1px solid #99f6e4;
+    border-radius:999px; padding:3px 14px; font-size:14px; font-weight:700; letter-spacing:.08em;}
+  h1{font-size:32px; margin:12px 0 4px; line-height:1.25;}
+  .sub{color:var(--muted); margin:0; font-size:16px;}
+  .links{font-size:14px; margin:10px 0 0;}
+  .links a{color:var(--blue); text-decoration:none; font-weight:600;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:20px; margin-top:18px; box-shadow:0 4px 18px rgba(29,42,58,.05);}
+  .card h2{margin:0 0 8px; font-size:20px;}
+  .card p{margin:6px 0; color:var(--muted);}
+  .mindset{background:#f0fdfa; border-color:#99f6e4;}
+  .mindset ul{margin:8px 0; padding-left:22px;}
+  .mindset li{margin:4px 0;}
+  .ask{background:#fff; border:1px solid #99f6e4; border-radius:12px; padding:11px 14px; font-weight:700;}
+  .topics{display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px;}
+  @media(min-width:620px){.topics{grid-template-columns:1fr 1fr;}}
+  .topic-btn{text-align:left; background:#fff; border:2px solid var(--line); border-radius:16px;
+    padding:16px; cursor:pointer; font:inherit; color:var(--ink); width:100%;}
+  .topic-btn:hover{border-color:#99f6e4;}
+  .topic-btn.selected{border-color:var(--teal); background:#f0fdfa;}
+  .topic-btn .name{font-size:20px; font-weight:800;}
+  .topic-btn .desc{font-size:14px; color:var(--muted); margin-top:2px;}
+  .start-btn{width:100%; margin-top:16px; border:0; border-radius:16px; padding:18px 12px;
+    cursor:pointer; font:inherit; font-size:20px; font-weight:800; color:#fff; background:var(--teal);}
+  .start-btn small{display:block; font-size:13px; font-weight:600; opacity:.92; margin-top:3px;}
+  .hidden{display:none !important;}
+  .quiz-top{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .quiz-title{font-weight:800; font-size:18px;}
+  .type-tag{background:var(--soft); color:var(--blue-dark); border-radius:999px;
+    padding:3px 12px; font-size:14px; font-weight:800;}
+  .progress{height:10px; background:#e5ecf6; border-radius:999px; overflow:hidden; margin:14px 0 6px;}
+  .progress>div{height:100%; width:0; background:var(--teal); border-radius:999px; transition:width .25s;}
+  .progress-text{font-size:14px; color:var(--muted); text-align:right;}
+  .prompt{text-align:center; font-size:27px; font-weight:800; line-height:1.45; padding:20px 6px 4px;}
+  @media(max-width:480px){.prompt{font-size:23px;} h1{font-size:27px;}}
+  .timeline{margin:26px 8px 8px; position:relative;}
+  .timeline .line{position:absolute; left:6%; right:6%; top:9px; height:4px; background:#cbd5e1; border-radius:999px;}
+  .timeline .points{position:relative; display:flex; justify-content:space-between;}
+  .tl-point{width:33%; text-align:center;}
+  .tl-dot{width:18px; height:18px; margin:0 auto; border-radius:50%; background:#fff;
+    border:4px solid var(--teal); position:relative; z-index:1;}
+  .tl-point.unknown .tl-dot{border-color:var(--amber); background:#fffbeb;}
+  .tl-top{font-size:13px; color:var(--muted); margin-top:7px;}
+  .tl-bottom{font-size:19px; font-weight:900; font-variant-numeric:tabular-nums;}
+  .estimate{margin-top:20px; text-align:center;}
+  .estimate .q{font-weight:800; font-size:17px; margin-bottom:10px;}
+  .chips{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .chip{border:2px solid var(--line); background:#fff; border-radius:999px; padding:11px 18px;
+    font:inherit; font-size:16px; font-weight:800; cursor:pointer; color:var(--ink);}
+  .chip.selected{border-color:var(--blue); background:var(--soft); color:var(--blue-dark);}
+  .answer-row{display:flex; gap:10px; justify-content:center; align-items:stretch; margin-top:20px; flex-wrap:wrap;}
+  .field{min-width:118px; border:3px solid var(--line); border-radius:16px; padding:8px 14px 10px;
+    text-align:center; cursor:pointer; background:#fbfdff;}
+  .field.active{border-color:var(--blue); background:var(--soft);}
+  .field .flabel{font-size:13px; color:var(--muted); font-weight:700;}
+  .field .fvalue{font-size:38px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; min-height:44px;}
+  .field .fvalue.empty{color:#b7c3d4;}
+  .colon{align-self:center; font-size:34px; font-weight:900; color:var(--muted);}
+  .feedback{min-height:30px; text-align:center; font-size:18px; font-weight:800; margin-top:14px;}
+  .feedback.ok{color:var(--green);}
+  .feedback.try{color:var(--amber);}
+  .feedback.bad{color:var(--red);}
+  .hint{background:#fffbeb; border:1px solid #fde68a; color:#78350f; border-radius:14px;
+    padding:13px 16px; margin-top:10px; font-size:17px; text-align:center;}
+  .methods{background:#f0fdfa; border:1px solid #99f6e4; border-radius:14px;
+    padding:14px 18px; margin-top:12px; font-size:16px;}
+  .methods h3{margin:0 0 6px; font-size:16px;}
+  .methods ol{margin:0; padding-left:22px;}
+  .methods li{margin:5px 0;}
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:380px; margin:18px auto 0;}
+  .key{border:1px solid var(--line); background:#fff; border-radius:14px; padding:16px 0;
+    font:inherit; font-size:26px; font-weight:800; cursor:pointer; color:var(--ink);}
+  .key:active{background:var(--soft);}
+  .key.fn{font-size:16px; color:var(--muted);}
+  .key.submit{background:var(--teal); color:#fff; border-color:var(--teal); font-size:20px;}
+  .key:disabled{opacity:.45; cursor:default;}
+  .row-btns{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px;}
+  .btn{border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px;
+    padding:11px 22px; font:inherit; font-size:16px; font-weight:700; cursor:pointer;}
+  .btn.primary{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .result-big{text-align:center; font-size:42px; font-weight:900; margin:8px 0 0;}
+  .result-sub{text-align:center; color:var(--muted); margin:4px 0 0;}
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:18px;}
+  .stat{background:#f8fafc; border:1px solid var(--line); border-radius:14px; padding:14px 6px; text-align:center;}
+  .stat .v{font-size:23px; font-weight:900; font-variant-numeric:tabular-nums;}
+  .stat .k{font-size:13px; color:var(--muted); margin-top:2px;}
+  .summary{background:#f0fdfa; border:1px solid #99f6e4; border-radius:14px;
+    padding:14px 16px; margin-top:16px; font-size:16px;}
+  .wrong-list{margin-top:16px;}
+  .wrong-list h3{margin:0 0 8px; font-size:17px;}
+  .wrong-item{border:1px solid var(--line); border-radius:12px; padding:11px 14px; margin-bottom:8px; background:#fbfdff;}
+  .wrong-item .wexp{color:var(--muted); font-size:14px; margin-top:4px;}
+  footer{text-align:center; color:var(--muted); font-size:13px; margin-top:26px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">新頁・時間專題</span>
+    <h1>時間計算訓練</h1>
+    <p class="sub">開始時間・結束時間・經過時間<br>先估大小，再用時間線慢慢計。</p>
+    <p class="links">
+      <a href="foundation-training-v2.html">加減多種方法特訓</a>
+      ｜
+      <a href="foundation-training.html">五級基礎升級訓練</a>
+    </p>
+  </header>
+
+  <section class="card mindset">
+    <h2>記住三件事</h2>
+    <ul>
+      <li><b>分鐘滿 60，要入 1 小時。</b>唔會有 9:64 呢個時間。</li>
+      <li><b>開始一定早過結束。</b>倒推開始時間，答案唔可以遲過結束時間。</li>
+      <li><b>錯咗可以修正。</b>先睇提示，再改一次，修正成功都係進步。</li>
+    </ul>
+    <div class="ask">每題先問：答案大約係幾多？時間線點跳？計完點知合理？</div>
+  </section>
+
+  <section id="home" class="card">
+    <h2>揀一個主題</h2>
+    <p>每次 8 題，唔計時。每題先估答案範圍，答錯會有提示俾你修正，唔會即刻俾答案。</p>
+    <div id="topics" class="topics"></div>
+    <button class="start-btn" id="btn-start">開始練習<small>8 題・唔計時・可以修正</small></button>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="quiz-top">
+      <span class="quiz-title" id="quiz-title"></span>
+      <span class="type-tag" id="type-tag"></span>
+    </div>
+    <div class="progress"><div id="progress-bar"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="estimate">
+      <div class="q" id="estimate-q"></div>
+      <div class="chips" id="estimate-chips"></div>
+    </div>
+
+    <div class="answer-row" id="answer-row"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="hint hidden" id="hint"></div>
+    <div class="methods hidden" id="methods"></div>
+
+    <div class="keypad" id="keypad">
+      <button class="key" data-k="1">1</button>
+      <button class="key" data-k="2">2</button>
+      <button class="key" data-k="3">3</button>
+      <button class="key" data-k="4">4</button>
+      <button class="key" data-k="5">5</button>
+      <button class="key" data-k="6">6</button>
+      <button class="key" data-k="7">7</button>
+      <button class="key" data-k="8">8</button>
+      <button class="key" data-k="9">9</button>
+      <button class="key fn" data-k="clear">清除</button>
+      <button class="key" data-k="0">0</button>
+      <button class="key fn" data-k="back">⌫</button>
+      <button class="key fn" data-k="nextfield">下一格</button>
+      <button class="key submit" data-k="submit" style="grid-column:span 2;">確定</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn primary hidden" id="btn-next">下一題</button>
+      <button class="btn" id="btn-quit">返去揀主題</button>
+    </div>
+  </section>
+
+  <section id="result" class="card hidden">
+    <h2 style="text-align:center;" id="result-title"></h2>
+    <div class="result-big" id="result-score"></div>
+    <p class="result-sub">第一次答啱嘅題數</p>
+    <div class="stat-grid">
+      <div class="stat"><div class="v" id="stat-revised">–</div><div class="k">修正成功</div></div>
+      <div class="stat"><div class="v" id="stat-estimate">–</div><div class="k">估算正確</div></div>
+      <div class="stat"><div class="v" id="stat-time">–</div><div class="k">總時間（家長參考）</div></div>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="wrong-list hidden" id="wrong-list">
+      <h3>錯題重溫</h3>
+      <div id="wrong-items"></div>
+    </div>
+    <div class="row-btns">
+      <button class="btn primary" id="btn-again">再做一次</button>
+      <button class="btn" id="btn-home">返去揀主題</button>
+    </div>
+  </section>
+
+  <footer>題目每次隨機生成。慢同錯都係線索，唔係標籤。</footer>
+</div>
+
+<script>
+"use strict";
+/* GEN_START */
+function rnd(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function pad2(n){ return (n<10?"0":"")+n; }
+function fmtTime(totalMin){
+  var h=Math.floor(totalMin/60), m=totalMin%60;
+  return h+":"+pad2(m);
+}
+function fmtDur(mins){
+  if(mins<60) return mins+" 分鐘";
+  var h=Math.floor(mins/60), m=mins%60;
+  return m===0 ? h+" 小時" : h+" 小時 "+m+" 分鐘";
+}
+var TOPICS=[
+  {id:"mixed", name:"全部混合", desc:"經過、結束、開始、換算，每類 2 題"},
+  {id:"elapsed", name:"經過時間", desc:"俾開始同結束，計相差幾耐"},
+  {id:"end", name:"結束時間", desc:"俾開始同長度，計幾時完"},
+  {id:"start", name:"開始時間", desc:"俾結束同長度，倒推幾時開始"},
+  {id:"convert", name:"單位換算", desc:"小時同分鐘互換，記住 1 小時＝60 分鐘"}
+];
+function hourEstimate(correctHour){
+  return {
+    question:"先估下：答案係邊個小時？",
+    options:[correctHour-1,correctHour,correctHour+1].map(function(h){
+      return {label:h+" 時幾", correct:h===correctHour};
+    })
+  };
+}
+function durationEstimate(duration){
+  var cats=[
+    {label:"30 分鐘或以下", correct:duration<=30},
+    {label:"31 至 60 分鐘", correct:duration>30&&duration<=60},
+    {label:"多過 1 小時", correct:duration>60}
+  ];
+  return {question:"先估下：大約係幾耐？", options:cats};
+}
+function jumpSegments(from,to){
+  var parts=[], cursor=from;
+  while(cursor<to){
+    var next;
+    if(cursor%60!==0) next=Math.min(to, cursor+(60-cursor%60));
+    else next=Math.min(to, cursor+60);
+    parts.push(fmtTime(cursor)+" → "+fmtTime(next)+"，係 "+(next-cursor)+" 分鐘");
+    cursor=next;
+  }
+  return parts;
+}
+
+function genElapsed(){
+  var startHour=rnd(7,17);
+  var startMinute=pick([15,20,25,30,35,40,45,50,55]);
+  var start=startHour*60+startMinute;
+  var duration=pick([15,20,25,30,35,40,45,50,55,65,70,75,80,85,90,95]);
+  var end=start+duration;
+  if(end>21*60){ start-=120; end-=120; }
+  var segs=jumpSegments(start,end);
+  return {
+    type:"elapsed", typeName:"經過時間",
+    prompt:"活動由 "+fmtTime(start)+" 開始，"+fmtTime(end)+" 結束。<br>經過咗幾耐？（用分鐘作答）",
+    timeline:[{top:"開始",bottom:fmtTime(start)},{top:"經過幾耐？",bottom:"？",unknown:true},{top:"結束",bottom:fmtTime(end)}],
+    fields:[{key:"minutes",label:"分鐘",maxLen:3}],
+    answer:{minutes:duration}, answerText:duration+" 分鐘（即 "+fmtDur(duration)+"）",
+    startMin:start, endMin:end, duration:duration,
+    estimate:durationEstimate(duration),
+    hint:"先跳去下一個整點，再一段一段加埋。",
+    methods:[
+      "時間線跳整點："+segs.join("；")+"。合共 "+duration+" 分鐘。",
+      "數上去：由 "+fmtTime(start)+" 開始，一段一段數到 "+fmtTime(end)+"，總共數咗 "+duration+" 分鐘。"
+    ]
+  };
+}
+
+function genEnd(){
+  var startHour=rnd(7,18);
+  var startMinute=rnd(35,55);
+  var start=startHour*60+startMinute;
+  var duration=rnd(11,85);
+  if(startMinute+duration<60) duration=(60-startMinute)+rnd(4,25);
+  var end=start+duration;
+  if(end>21*60){ start-=120; end-=120; }
+  var toHour=60-(start%60), rest=duration-toHour;
+  var minuteSum=(start%60)+duration;
+  return {
+    type:"end", typeName:"結束時間",
+    prompt:"活動 "+fmtTime(start)+" 開始，做 "+fmtDur(duration)+"。<br>幾時結束？",
+    timeline:[{top:"開始",bottom:fmtTime(start)},{top:"做",bottom:fmtDur(duration)},{top:"結束",bottom:"？",unknown:true}],
+    fields:[{key:"hour",label:"小時",maxLen:2},{key:"minute",label:"分鐘",maxLen:2}],
+    answer:{hour:Math.floor(end/60), minute:end%60}, answerText:fmtTime(end),
+    startMin:start, endMin:end, duration:duration,
+    estimate:hourEstimate(Math.floor(end/60)),
+    hint:"先跳去下一個整點，睇下仲剩幾多分鐘。",
+    methods:[
+      "時間線跳整點："+jumpSegments(start,end).join("；")+"。所以結束係 "+fmtTime(end)+"。",
+      "分鐘進位："+(start%60)+"＋"+duration+"＝"+minuteSum+" 分鐘；"+minuteSum+" 分鐘即係 "+Math.floor(minuteSum/60)+" 小時 "+(minuteSum%60)+" 分鐘，所以結束係 "+fmtTime(end)+"。"
+    ]
+  };
+}
+
+function genStart(){
+  var endHour=rnd(9,20);
+  var endMinute=rnd(5,25);
+  var end=endHour*60+endMinute;
+  var duration=rnd(11,85);
+  if(duration<=endMinute) duration=endMinute+rnd(9,35);
+  var start=end-duration;
+  if(start<7*60){ end+=120; start+=120; }
+  var backToHour=end%60, rest=duration-backToHour;
+  return {
+    type:"start", typeName:"開始時間",
+    prompt:"活動 "+fmtTime(end)+" 結束，做咗 "+fmtDur(duration)+"。<br>幾時開始？",
+    timeline:[{top:"開始",bottom:"？",unknown:true},{top:"做咗",bottom:fmtDur(duration)},{top:"結束",bottom:fmtTime(end)}],
+    fields:[{key:"hour",label:"小時",maxLen:2},{key:"minute",label:"分鐘",maxLen:2}],
+    answer:{hour:Math.floor(start/60), minute:start%60}, answerText:fmtTime(start),
+    startMin:start, endMin:end, duration:duration,
+    estimate:hourEstimate(Math.floor(start/60)),
+    hint:"開始一定早過結束。先由結束時間倒跳去整點，再倒跳剩低嘅分鐘。",
+    methods:[
+      "時間線倒跳：由 "+fmtTime(end)+" 倒跳去整點，再一段一段倒跳到 "+fmtTime(start)+"；正向睇返係 "+jumpSegments(start,end).join("；")+"。",
+      "方向檢查：開始時間 "+fmtTime(start)+" 早過結束時間 "+fmtTime(end)+"，中間相差 "+duration+" 分鐘，合理。"
+    ]
+  };
+}
+
+function genConvert(){
+  if(Math.random()<0.5){
+    var h=rnd(1,2), m=pick([5,10,15,20,25,30,35,40,45,50,55]);
+    var total=h*60+m;
+    return {
+      type:"convert", typeName:"單位換算",
+      prompt:h+" 小時 "+m+" 分鐘<br>即係幾多分鐘？",
+      timeline:null,
+      fields:[{key:"minutes",label:"分鐘",maxLen:3}],
+      answer:{minutes:total}, answerText:total+" 分鐘",
+      startMin:null, endMin:null, duration:total,
+      estimate:durationEstimate(total),
+      hint:"記住 1 小時係 60 分鐘，唔係 100 分鐘。",
+      methods:[
+        "拆開計："+h+" 小時＝"+(h*60)+" 分鐘，再加 "+m+" 分鐘，合共 "+total+" 分鐘。",
+        "檢查大小："+total+" 分鐘多過 "+h+" 小時，又少過 "+(h+1)+" 小時，合理。"
+      ]
+    };
+  }
+  var total2=rnd(65,155);
+  var h2=Math.floor(total2/60), m2=total2%60;
+  return {
+    type:"convert", typeName:"單位換算",
+    prompt:total2+" 分鐘<br>即係幾多小時幾多分鐘？",
+    timeline:null,
+    fields:[{key:"hour",label:"小時",maxLen:2},{key:"minute",label:"分鐘",maxLen:2}],
+    answer:{hour:h2, minute:m2}, answerText:h2+" 小時 "+m2+" 分鐘",
+    startMin:null, endMin:null, duration:total2,
+    estimate:hourEstimate(h2),
+    hint:"每滿 60 分鐘，就變成 1 小時。睇下 "+total2+" 入面有幾多個 60。",
+    methods:[
+      "分組："+total2+" 分鐘入面有 "+h2+" 個 60 分鐘，剩低 "+m2+" 分鐘，所以係 "+h2+" 小時 "+m2+" 分鐘。",
+      "檢查："+h2+" 小時＝"+(h2*60)+" 分鐘，加 "+m2+" 分鐘，合共 "+total2+" 分鐘。"
+    ]
+  };
+}
+
+var GENERATORS={elapsed:genElapsed,end:genEnd,start:genStart,convert:genConvert};
+function genQuestion(type){ return GENERATORS[type](); }
+function genSet(topicId){
+  var types=[];
+  if(topicId==="mixed"){
+    types=["elapsed","elapsed","end","end","start","start","convert","convert"];
+    for(var i=types.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=types[i]; types[i]=types[j]; types[j]=t;
+    }
+  } else {
+    for(var k=0;k<8;k++) types.push(topicId);
+  }
+  return types.map(function(t){ return genQuestion(t); });
+}
+/* GEN_END */
+
+/* ---------- UI ---------- */
+var selectedTopic="mixed";
+var queue=[], current=null;
+var values={}, activeField=0;
+var estimateChoice=null, estimateCorrectCount=0;
+var answered=0, firstCorrect=0, revised=0, attempts=0;
+var wrongs=[], errorCounts={};
+var startStamp=0, locked=false;
+
+function $(id){ return document.getElementById(id); }
+function fmtElapsed(sec){
+  sec=Math.round(sec);
+  var m=Math.floor(sec/60), s=sec%60;
+  return m>0 ? m+" 分 "+pad2(s)+" 秒" : s+" 秒";
+}
+function renderTopics(){
+  var box=$("topics"); box.innerHTML="";
+  TOPICS.forEach(function(t){
+    var btn=document.createElement("button");
+    btn.className="topic-btn"+(t.id===selectedTopic?" selected":"");
+    btn.innerHTML='<div class="name">'+t.name+'</div><div class="desc">'+t.desc+'</div>';
+    btn.onclick=function(){ selectedTopic=t.id; renderTopics(); };
+    box.appendChild(btn);
+  });
+}
+function show(id){
+  ["home","quiz","result"].forEach(function(s){ $(s).classList.toggle("hidden",s!==id); });
+  window.scrollTo(0,0);
+}
+function startQuiz(){
+  queue=genSet(selectedTopic);
+  answered=0; firstCorrect=0; revised=0; estimateCorrectCount=0;
+  wrongs=[]; errorCounts={};
+  var topic=TOPICS.filter(function(t){return t.id===selectedTopic;})[0];
+  $("quiz-title").textContent="時間計算・"+topic.name;
+  startStamp=Date.now();
+  show("quiz");
+  nextQuestion();
+}
+function nextQuestion(){
+  if(queue.length===0){ finishQuiz(); return; }
+  current=queue.shift();
+  values={}; activeField=0; attempts=0; locked=false; estimateChoice=null;
+  current.fields.forEach(function(f){ values[f.key]=""; });
+  $("type-tag").textContent=current.typeName;
+  $("prompt").innerHTML=current.prompt;
+  renderTimeline();
+  renderEstimate();
+  renderFields();
+  $("feedback").textContent=""; $("feedback").className="feedback";
+  $("hint").classList.add("hidden");
+  $("methods").classList.add("hidden");
+  $("btn-next").classList.add("hidden");
+  setKeysEnabled(true);
+  updateProgress();
+}
+function renderTimeline(){
+  var box=$("timeline");
+  if(!current.timeline){ box.classList.add("hidden"); box.innerHTML=""; return; }
+  box.classList.remove("hidden");
+  var html='<div class="line"></div><div class="points">';
+  current.timeline.forEach(function(p){
+    html+='<div class="tl-point'+(p.unknown?" unknown":"")+'"><div class="tl-dot"></div>'+
+      '<div class="tl-top">'+p.top+'</div><div class="tl-bottom">'+p.bottom+'</div></div>';
+  });
+  html+="</div>";
+  box.innerHTML=html;
+}
+function renderEstimate(){
+  $("estimate-q").textContent=current.estimate.question;
+  var box=$("estimate-chips"); box.innerHTML="";
+  current.estimate.options.forEach(function(opt,idx){
+    var btn=document.createElement("button");
+    btn.className="chip"; btn.textContent=opt.label;
+    btn.onclick=function(){
+      if(locked) return;
+      estimateChoice=idx;
+      Array.prototype.forEach.call(box.children,function(c,i){
+        c.classList.toggle("selected",i===idx);
+      });
+    };
+    box.appendChild(btn);
+  });
+}
+function renderFields(){
+  var row=$("answer-row"); row.innerHTML="";
+  current.fields.forEach(function(f,idx){
+    if(idx>0 && current.fields.length===2 && f.key==="minute"){
+      var colon=document.createElement("div");
+      colon.className="colon"; colon.textContent=":";
+      row.appendChild(colon);
+    }
+    var div=document.createElement("div");
+    div.className="field"+(idx===activeField?" active":"");
+    var v=values[f.key];
+    div.innerHTML='<div class="flabel">'+f.label+'</div>'+
+      '<div class="fvalue'+(v===""?" empty":"")+'">'+(v===""?"?":v)+'</div>';
+    div.onclick=function(){ if(!locked){ activeField=idx; renderFields(); } };
+    row.appendChild(div);
+  });
+}
+function updateProgress(){
+  var total=answered+queue.length+(current?1:0);
+  $("progress-bar").style.width=(total?Math.round(answered/total*100):0)+"%";
+  $("progress-text").textContent="已完成 "+answered+" / "+total+" 題";
+}
+function setKeysEnabled(on){
+  document.querySelectorAll(".key").forEach(function(k){ k.disabled=!on; });
+}
+function pressKey(k){
+  if(locked) return;
+  var field=current.fields[activeField];
+  if(k>="0"&&k<="9"){
+    if(values[field.key].length<field.maxLen){
+      values[field.key]+=k;
+      if(values[field.key].length>=field.maxLen && activeField<current.fields.length-1) activeField++;
+    }
+    renderFields();
+  } else if(k==="back"){
+    values[field.key]=values[field.key].slice(0,-1); renderFields();
+  } else if(k==="clear"){
+    values[field.key]=""; renderFields();
+  } else if(k==="nextfield"){
+    activeField=(activeField+1)%current.fields.length; renderFields();
+  } else if(k==="submit"){
+    submitAnswer();
+  }
+}
+function givenText(){
+  if(current.fields.length===1) return values[current.fields[0].key]+" "+current.fields[0].label;
+  return values.hour+":"+pad2(parseInt(values.minute||"0",10));
+}
+function classifyError(){
+  var hour=parseInt(values.hour||"0",10);
+  var minute=parseInt(values.minute||"0",10);
+  if(current.fields.length===2 && minute>=60) return "分鐘滿60未進位";
+  if(current.type==="start" && hour*60+minute>=current.endMin) return "開始／結束方向調轉";
+  if((current.type==="end"||current.type==="start") && hour!==current.answer.hour) return "小時位未跟住變";
+  if(current.type==="elapsed") return "經過時間未跳整點";
+  if(current.type==="convert") return "單位換算未用60";
+  return "其他";
+}
+function targetedHint(kind){
+  if(kind==="分鐘滿60未進位")
+    return "分鐘唔可以去到 60 或以上。滿 60 分鐘，要入 1 小時，分鐘減返 60。再試一次。";
+  if(kind==="開始／結束方向調轉")
+    return "開始時間一定早過結束時間 "+fmtTime(current.endMin)+"。你填嘅時間遲過結束，方向調轉咗。再試一次。";
+  if(kind==="小時位未跟住變")
+    return "分鐘計啱都要睇小時：跨過整點之後，小時會變。睇返你估嘅小時，再試一次。";
+  if(kind==="經過時間未跳整點")
+    return "唔好直接用分鐘相減。先由開始時間跳去下一個整點，再一段一段加。再試一次。";
+  if(kind==="單位換算未用60")
+    return "時間唔係十進制：1 小時係 60 分鐘，唔係 100 分鐘。再試一次。";
+  return current.hint+" 再試一次，你可以修正。";
+}
+function submitAnswer(){
+  if(locked||!current) return;
+  if(estimateChoice===null){
+    $("feedback").textContent="先估下答案範圍，估完先提交。";
+    $("feedback").className="feedback try";
+    return;
+  }
+  for(var i=0;i<current.fields.length;i++){
+    if(values[current.fields[i].key]===""){
+      $("feedback").textContent="仲有空格未填。";
+      $("feedback").className="feedback try";
+      activeField=i; renderFields();
+      return;
+    }
+  }
+  var isRight=current.fields.every(function(f){
+    return parseInt(values[f.key],10)===current.answer[f.key];
+  });
+  attempts++;
+
+  if(isRight){
+    answered++;
+    if(attempts===1) firstCorrect++; else revised++;
+    if(current.estimate.options[estimateChoice].correct) estimateCorrectCount++;
+    locked=true; setKeysEnabled(false);
+    var fb=$("feedback");
+    fb.textContent=(attempts===1?"✓ 答啱！":"✓ 修正成功，呢個都係進步！")+
+      (current.estimate.options[estimateChoice].correct?" 你估嘅範圍都啱。":" 下次估算範圍要再睇清楚。");
+    fb.className="feedback ok";
+    showMethods();
+    $("btn-next").textContent=queue.length===0?"睇結果":"下一題";
+    $("btn-next").classList.remove("hidden");
+    updateProgress();
+    return;
+  }
+
+  var kind=classifyError();
+  if(attempts===1){
+    errorCounts[kind]=(errorCounts[kind]||0)+1;
+    $("feedback").textContent="未啱，唔緊要，睇提示再修正一次。";
+    $("feedback").className="feedback try";
+    $("hint").textContent="提示："+targetedHint(kind);
+    $("hint").classList.remove("hidden");
+    return;
+  }
+
+  answered++;
+  if(current.estimate.options[estimateChoice].correct) estimateCorrectCount++;
+  wrongs.push({q:current, given:givenText(), kind:kind});
+  locked=true; setKeysEnabled(false);
+  $("feedback").textContent="正確答案係 "+current.answerText+"。睇下方法，下一題再試。";
+  $("feedback").className="feedback bad";
+  showMethods();
+  $("btn-next").textContent=queue.length===0?"睇結果":"下一題";
+  $("btn-next").classList.remove("hidden");
+  updateProgress();
+}
+function showMethods(){
+  var box=$("methods");
+  box.innerHTML="<h3>可以用嘅方法（揀一種舒服嘅）</h3><ol>"+
+    current.methods.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ol>";
+  box.classList.remove("hidden");
+}
+function finishQuiz(){
+  var topic=TOPICS.filter(function(t){return t.id===selectedTopic;})[0];
+  $("result-title").textContent="時間計算・"+topic.name;
+  $("result-score").textContent=firstCorrect+" / "+answered;
+  $("stat-revised").textContent=revised+" 題";
+  $("stat-estimate").textContent=estimateCorrectCount+" / "+answered;
+  $("stat-time").textContent=fmtElapsed((Date.now()-startStamp)/1000);
+
+  var summary="";
+  if(firstCorrect===answered){
+    summary="全部第一次就答啱，估算同檢查都做得好。可以試下全部混合，或者自己講一次方法俾人聽。";
+  } else if(revised>0){
+    summary="有 "+revised+" 題係睇提示之後自己修正成功，呢個係真進步。下次目標係將修正嘅步驟，變成第一次就做到。";
+  } else {
+    summary="今次錯題係線索，唔係標籤。睇下面邊一步最常出事，下次集中練嗰一步，唔使成套重做。";
+  }
+  var kinds=Object.keys(errorCounts);
+  if(kinds.length){
+    summary+="<br><b>今次錯誤類型：</b>"+kinds.map(function(k){
+      return k+" "+errorCounts[k]+" 次";
+    }).join("；")+"。";
+  }
+  $("summary").innerHTML=summary;
+
+  var wl=$("wrong-list"), wi=$("wrong-items");
+  wi.innerHTML="";
+  if(wrongs.length){
+    wl.classList.remove("hidden");
+    wrongs.forEach(function(w){
+      var div=document.createElement("div");
+      div.className="wrong-item";
+      div.innerHTML=w.q.prompt.replace(/<br>/g," ")+
+        "<br>正確答案：<b>"+w.q.answerText+"</b>（你答 "+w.given+"）"+
+        '<div class="wexp">'+w.q.methods.join("<br>")+"</div>";
+      wi.appendChild(div);
+    });
+  } else {
+    wl.classList.add("hidden");
+  }
+  show("result");
+}
+$("btn-start").onclick=startQuiz;
+$("btn-next").onclick=nextQuestion;
+$("btn-quit").onclick=function(){ show("home"); };
+$("btn-again").onclick=startQuiz;
+$("btn-home").onclick=function(){ show("home"); };
+document.querySelectorAll(".key").forEach(function(btn){
+  btn.addEventListener("click",function(){ pressKey(btn.getAttribute("data-k")); });
+});
+document.addEventListener("keydown",function(e){
+  if($("quiz").classList.contains("hidden")) return;
+  if(e.key>="0"&&e.key<="9") pressKey(e.key);
+  else if(e.key==="Backspace") pressKey("back");
+  else if(e.key==="Tab"){ e.preventDefault(); pressKey("nextfield"); }
+  else if(e.key==="Enter"){
+    if(locked) nextQuestion(); else pressKey("submit");
+  }
+});
+renderTopics();
+</script>
+</body>
+</html>
