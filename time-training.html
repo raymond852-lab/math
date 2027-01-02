@@ -116,7 +116,7 @@
   <header>
     <span class="badge">新頁・時間專題</span>
     <h1>時間計算訓練</h1>
-    <p class="sub">開始時間・結束時間・經過時間<br>先估大小，再用時間線慢慢計。</p>
+    <p class="sub">開始時間・結束時間・經過時間<br>先估計大小，再利用時間線逐步計算。</p>
     <p class="links">
       <a href="foundation-training-v2.html">加減多種方法特訓</a>
       ｜
@@ -127,18 +127,18 @@
   <section class="card mindset">
     <h2>記住三件事</h2>
     <ul>
-      <li><b>分鐘滿 60，要入 1 小時。</b>唔會有 9:64 呢個時間。</li>
-      <li><b>開始一定早過結束。</b>倒推開始時間，答案唔可以遲過結束時間。</li>
-      <li><b>錯咗可以修正。</b>先睇提示，再改一次，修正成功都係進步。</li>
+      <li><b>分鐘滿 60，必須進位為 1 小時。</b>不存在 9:64 這個時間。</li>
+      <li><b>開始時間一定早於結束時間。</b>推算開始時間時，答案不可以遲於結束時間。</li>
+      <li><b>答錯後可以修正。</b>先閱讀提示，再修改一次；成功修正也是進步。</li>
     </ul>
-    <div class="ask">每題先問：答案大約係幾多？時間線點跳？計完點知合理？</div>
+    <div class="ask">每題先思考：答案大約是多少？時間線應如何分段？計算後如何檢查是否合理？</div>
   </section>
 
   <section id="home" class="card">
-    <h2>揀一個主題</h2>
-    <p>每次 8 題，唔計時。每題先估答案範圍，答錯會有提示俾你修正，唔會即刻俾答案。</p>
+    <h2>選擇一個主題</h2>
+    <p>每次 8 題，不計時。每題先估計答案範圍；答錯後會顯示提示，讓你修正，不會立即公布答案。</p>
     <div id="topics" class="topics"></div>
-    <button class="start-btn" id="btn-start">開始練習<small>8 題・唔計時・可以修正</small></button>
+    <button class="start-btn" id="btn-start">開始練習<small>8 題・不計時・可以修正</small></button>
   </section>
 
   <section id="quiz" class="card hidden">
@@ -179,14 +179,14 @@
     </div>
     <div class="row-btns">
       <button class="btn primary hidden" id="btn-next">下一題</button>
-      <button class="btn" id="btn-quit">返去揀主題</button>
+      <button class="btn" id="btn-quit">返回選擇主題</button>
     </div>
   </section>
 
   <section id="result" class="card hidden">
     <h2 style="text-align:center;" id="result-title"></h2>
     <div class="result-big" id="result-score"></div>
-    <p class="result-sub">第一次答啱嘅題數</p>
+    <p class="result-sub">首次答對的題數</p>
     <div class="stat-grid">
       <div class="stat"><div class="v" id="stat-revised">–</div><div class="k">修正成功</div></div>
       <div class="stat"><div class="v" id="stat-estimate">–</div><div class="k">估算正確</div></div>
@@ -194,16 +194,16 @@
     </div>
     <div class="summary" id="summary"></div>
     <div class="wrong-list hidden" id="wrong-list">
-      <h3>錯題重溫</h3>
+      <h3>錯題回顧</h3>
       <div id="wrong-items"></div>
     </div>
     <div class="row-btns">
       <button class="btn primary" id="btn-again">再做一次</button>
-      <button class="btn" id="btn-home">返去揀主題</button>
+      <button class="btn" id="btn-home">返回選擇主題</button>
     </div>
   </section>
 
-  <footer>題目每次隨機生成。慢同錯都係線索，唔係標籤。</footer>
+  <footer>題目每次隨機生成。速度慢和答錯都是線索，不是標籤。</footer>
 </div>
 
 <script>
@@ -223,16 +223,16 @@ function fmtDur(mins){
 }
 var TOPICS=[
   {id:"mixed", name:"全部混合", desc:"經過、結束、開始、換算，每類 2 題"},
-  {id:"elapsed", name:"經過時間", desc:"俾開始同結束，計相差幾耐"},
-  {id:"end", name:"結束時間", desc:"俾開始同長度，計幾時完"},
-  {id:"start", name:"開始時間", desc:"俾結束同長度，倒推幾時開始"},
-  {id:"convert", name:"單位換算", desc:"小時同分鐘互換，記住 1 小時＝60 分鐘"}
+  {id:"elapsed", name:"經過時間", desc:"已知開始和結束時間，計算相差多久"},
+  {id:"end", name:"結束時間", desc:"已知開始時間和活動長度，計算結束時間"},
+  {id:"start", name:"開始時間", desc:"已知結束時間和活動長度，推算開始時間"},
+  {id:"convert", name:"單位換算", desc:"小時與分鐘互換，記住 1 小時＝60 分鐘"}
 ];
 function hourEstimate(correctHour){
   return {
-    question:"先估下：答案係邊個小時？",
+    question:"先估計：答案在哪一個小時？",
     options:[correctHour-1,correctHour,correctHour+1].map(function(h){
-      return {label:h+" 時幾", correct:h===correctHour};
+      return {label:h+" 時多", correct:h===correctHour};
     })
   };
 }
@@ -240,9 +240,9 @@ function durationEstimate(duration){
   var cats=[
     {label:"30 分鐘或以下", correct:duration<=30},
     {label:"31 至 60 分鐘", correct:duration>30&&duration<=60},
-    {label:"多過 1 小時", correct:duration>60}
+    {label:"超過 1 小時", correct:duration>60}
   ];
-  return {question:"先估下：大約係幾耐？", options:cats};
+  return {question:"先估計：大約是多久？", options:cats};
 }
 function jumpSegments(from,to){
   var parts=[], cursor=from;
@@ -250,7 +250,7 @@ function jumpSegments(from,to){
     var next;
     if(cursor%60!==0) next=Math.min(to, cursor+(60-cursor%60));
     else next=Math.min(to, cursor+60);
-    parts.push(fmtTime(cursor)+" → "+fmtTime(next)+"，係 "+(next-cursor)+" 分鐘");
+    parts.push(fmtTime(cursor)+" → "+fmtTime(next)+"，共 "+(next-cursor)+" 分鐘");
     cursor=next;
   }
   return parts;
@@ -266,16 +266,16 @@ function genElapsed(){
   var segs=jumpSegments(start,end);
   return {
     type:"elapsed", typeName:"經過時間",
-    prompt:"活動由 "+fmtTime(start)+" 開始，"+fmtTime(end)+" 結束。<br>經過咗幾耐？（用分鐘作答）",
-    timeline:[{top:"開始",bottom:fmtTime(start)},{top:"經過幾耐？",bottom:"？",unknown:true},{top:"結束",bottom:fmtTime(end)}],
+    prompt:"活動由 "+fmtTime(start)+" 開始，"+fmtTime(end)+" 結束。<br>共經過了多久？（以分鐘作答）",
+    timeline:[{top:"開始",bottom:fmtTime(start)},{top:"經過多久？",bottom:"？",unknown:true},{top:"結束",bottom:fmtTime(end)}],
     fields:[{key:"minutes",label:"分鐘",maxLen:3}],
-    answer:{minutes:duration}, answerText:duration+" 分鐘（即 "+fmtDur(duration)+"）",
+    answer:{minutes:duration}, answerText:duration+" 分鐘（即是 "+fmtDur(duration)+"）",
     startMin:start, endMin:end, duration:duration,
     estimate:durationEstimate(duration),
-    hint:"先跳去下一個整點，再一段一段加埋。",
+    hint:"先跳到下一個整點，再把各段時間相加。",
     methods:[
-      "時間線跳整點："+segs.join("；")+"。合共 "+duration+" 分鐘。",
-      "數上去：由 "+fmtTime(start)+" 開始，一段一段數到 "+fmtTime(end)+"，總共數咗 "+duration+" 分鐘。"
+      "時間線跳整點："+segs.join("；")+"。共 "+duration+" 分鐘。",
+      "數上去：由 "+fmtTime(start)+" 開始，一段一段數到 "+fmtTime(end)+"，共數了 "+duration+" 分鐘。"
     ]
   };
 }
@@ -292,16 +292,16 @@ function genEnd(){
   var minuteSum=(start%60)+duration;
   return {
     type:"end", typeName:"結束時間",
-    prompt:"活動 "+fmtTime(start)+" 開始，做 "+fmtDur(duration)+"。<br>幾時結束？",
+    prompt:"活動在 "+fmtTime(start)+" 開始，進行 "+fmtDur(duration)+"。<br>甚麼時候結束？",
     timeline:[{top:"開始",bottom:fmtTime(start)},{top:"做",bottom:fmtDur(duration)},{top:"結束",bottom:"？",unknown:true}],
     fields:[{key:"hour",label:"小時",maxLen:2},{key:"minute",label:"分鐘",maxLen:2}],
     answer:{hour:Math.floor(end/60), minute:end%60}, answerText:fmtTime(end),
     startMin:start, endMin:end, duration:duration,
     estimate:hourEstimate(Math.floor(end/60)),
-    hint:"先跳去下一個整點，睇下仲剩幾多分鐘。",
+    hint:"先跳到下一個整點，再計算餘下的分鐘。",
     methods:[
-      "時間線跳整點："+jumpSegments(start,end).join("；")+"。所以結束係 "+fmtTime(end)+"。",
-      "分鐘進位："+(start%60)+"＋"+duration+"＝"+minuteSum+" 分鐘；"+minuteSum+" 分鐘即係 "+Math.floor(minuteSum/60)+" 小時 "+(minuteSum%60)+" 分鐘，所以結束係 "+fmtTime(end)+"。"
+      "時間線跳整點："+jumpSegments(start,end).join("；")+"。所以結束時間是 "+fmtTime(end)+"。",
+      "分鐘進位："+(start%60)+"＋"+duration+"＝"+minuteSum+" 分鐘；"+minuteSum+" 分鐘即是 "+Math.floor(minuteSum/60)+" 小時 "+(minuteSum%60)+" 分鐘，所以結束時間是 "+fmtTime(end)+"。"
     ]
   };
 }
@@ -317,16 +317,16 @@ function genStart(){
   var backToHour=end%60, rest=duration-backToHour;
   return {
     type:"start", typeName:"開始時間",
-    prompt:"活動 "+fmtTime(end)+" 結束，做咗 "+fmtDur(duration)+"。<br>幾時開始？",
-    timeline:[{top:"開始",bottom:"？",unknown:true},{top:"做咗",bottom:fmtDur(duration)},{top:"結束",bottom:fmtTime(end)}],
+    prompt:"活動在 "+fmtTime(end)+" 結束，進行了 "+fmtDur(duration)+"。<br>甚麼時候開始？",
+    timeline:[{top:"開始",bottom:"？",unknown:true},{top:"進行了",bottom:fmtDur(duration)},{top:"結束",bottom:fmtTime(end)}],
     fields:[{key:"hour",label:"小時",maxLen:2},{key:"minute",label:"分鐘",maxLen:2}],
     answer:{hour:Math.floor(start/60), minute:start%60}, answerText:fmtTime(start),
     startMin:start, endMin:end, duration:duration,
     estimate:hourEstimate(Math.floor(start/60)),
-    hint:"開始一定早過結束。先由結束時間倒跳去整點，再倒跳剩低嘅分鐘。",
+    hint:"開始時間一定早於結束時間。先由結束時間倒退到整點，再倒退餘下的分鐘。",
     methods:[
-      "時間線倒跳：由 "+fmtTime(end)+" 倒跳去整點，再一段一段倒跳到 "+fmtTime(start)+"；正向睇返係 "+jumpSegments(start,end).join("；")+"。",
-      "方向檢查：開始時間 "+fmtTime(start)+" 早過結束時間 "+fmtTime(end)+"，中間相差 "+duration+" 分鐘，合理。"
+      "時間線倒退：由 "+fmtTime(end)+" 倒退到整點，再逐段倒退到 "+fmtTime(start)+"；由開始時間順序計算是 "+jumpSegments(start,end).join("；")+"。",
+      "方向檢查：開始時間 "+fmtTime(start)+" 早於結束時間 "+fmtTime(end)+"，中間相差 "+duration+" 分鐘，合理。"
     ]
   };
 }
@@ -337,16 +337,16 @@ function genConvert(){
     var total=h*60+m;
     return {
       type:"convert", typeName:"單位換算",
-      prompt:h+" 小時 "+m+" 分鐘<br>即係幾多分鐘？",
+      prompt:h+" 小時 "+m+" 分鐘<br>即是多少分鐘？",
       timeline:null,
       fields:[{key:"minutes",label:"分鐘",maxLen:3}],
       answer:{minutes:total}, answerText:total+" 分鐘",
       startMin:null, endMin:null, duration:total,
       estimate:durationEstimate(total),
-      hint:"記住 1 小時係 60 分鐘，唔係 100 分鐘。",
+      hint:"記住 1 小時是 60 分鐘，不是 100 分鐘。",
       methods:[
-        "拆開計："+h+" 小時＝"+(h*60)+" 分鐘，再加 "+m+" 分鐘，合共 "+total+" 分鐘。",
-        "檢查大小："+total+" 分鐘多過 "+h+" 小時，又少過 "+(h+1)+" 小時，合理。"
+        "分開計算："+h+" 小時＝"+(h*60)+" 分鐘，再加 "+m+" 分鐘，共 "+total+" 分鐘。",
+        "檢查大小："+total+" 分鐘超過 "+h+" 小時，又少於 "+(h+1)+" 小時，合理。"
       ]
     };
   }
@@ -354,16 +354,16 @@ function genConvert(){
   var h2=Math.floor(total2/60), m2=total2%60;
   return {
     type:"convert", typeName:"單位換算",
-    prompt:total2+" 分鐘<br>即係幾多小時幾多分鐘？",
+    prompt:total2+" 分鐘<br>即是多少小時多少分鐘？",
     timeline:null,
     fields:[{key:"hour",label:"小時",maxLen:2},{key:"minute",label:"分鐘",maxLen:2}],
     answer:{hour:h2, minute:m2}, answerText:h2+" 小時 "+m2+" 分鐘",
     startMin:null, endMin:null, duration:total2,
     estimate:hourEstimate(h2),
-    hint:"每滿 60 分鐘，就變成 1 小時。睇下 "+total2+" 入面有幾多個 60。",
+    hint:"每滿 60 分鐘，就變成 1 小時。計算 "+total2+" 裏面有多少個 60。",
     methods:[
-      "分組："+total2+" 分鐘入面有 "+h2+" 個 60 分鐘，剩低 "+m2+" 分鐘，所以係 "+h2+" 小時 "+m2+" 分鐘。",
-      "檢查："+h2+" 小時＝"+(h2*60)+" 分鐘，加 "+m2+" 分鐘，合共 "+total2+" 分鐘。"
+      "分組："+total2+" 分鐘裏面有 "+h2+" 個 60 分鐘，餘下 "+m2+" 分鐘，所以是 "+h2+" 小時 "+m2+" 分鐘。",
+      "檢查："+h2+" 小時＝"+(h2*60)+" 分鐘，加 "+m2+" 分鐘，共 "+total2+" 分鐘。"
     ]
   };
 }
@@ -522,34 +522,34 @@ function classifyError(){
   var minute=parseInt(values.minute||"0",10);
   if(current.fields.length===2 && minute>=60) return "分鐘滿60未進位";
   if(current.type==="start" && hour*60+minute>=current.endMin) return "開始／結束方向調轉";
-  if((current.type==="end"||current.type==="start") && hour!==current.answer.hour) return "小時位未跟住變";
+  if((current.type==="end"||current.type==="start") && hour!==current.answer.hour) return "小時未隨進位改變";
   if(current.type==="elapsed") return "經過時間未跳整點";
   if(current.type==="convert") return "單位換算未用60";
   return "其他";
 }
 function targetedHint(kind){
   if(kind==="分鐘滿60未進位")
-    return "分鐘唔可以去到 60 或以上。滿 60 分鐘，要入 1 小時，分鐘減返 60。再試一次。";
+    return "分鐘不可以達到 60 或以上。滿 60 分鐘必須進位為 1 小時，分鐘再減去 60。請再試一次。";
   if(kind==="開始／結束方向調轉")
-    return "開始時間一定早過結束時間 "+fmtTime(current.endMin)+"。你填嘅時間遲過結束，方向調轉咗。再試一次。";
-  if(kind==="小時位未跟住變")
-    return "分鐘計啱都要睇小時：跨過整點之後，小時會變。睇返你估嘅小時，再試一次。";
+    return "開始時間一定早於結束時間 "+fmtTime(current.endMin)+"。你填寫的時間遲於結束時間，方向弄反了。請再試一次。";
+  if(kind==="小時未隨進位改變")
+    return "即使分鐘正確，也要檢查小時：跨過整點後，小時會改變。請對照你估計的小時，再試一次。";
   if(kind==="經過時間未跳整點")
-    return "唔好直接用分鐘相減。先由開始時間跳去下一個整點，再一段一段加。再試一次。";
+    return "不要直接把分鐘相減。先由開始時間跳到下一個整點，再逐段相加。請再試一次。";
   if(kind==="單位換算未用60")
-    return "時間唔係十進制：1 小時係 60 分鐘，唔係 100 分鐘。再試一次。";
-  return current.hint+" 再試一次，你可以修正。";
+    return "時間不是十進制：1 小時是 60 分鐘，不是 100 分鐘。請再試一次。";
+  return current.hint+" 請再試一次，你可以修正答案。";
 }
 function submitAnswer(){
   if(locked||!current) return;
   if(estimateChoice===null){
-    $("feedback").textContent="先估下答案範圍，估完先提交。";
+    $("feedback").textContent="請先估計答案範圍，然後才提交。";
     $("feedback").className="feedback try";
     return;
   }
   for(var i=0;i<current.fields.length;i++){
     if(values[current.fields[i].key]===""){
-      $("feedback").textContent="仲有空格未填。";
+      $("feedback").textContent="尚有空格未填寫。";
       $("feedback").className="feedback try";
       activeField=i; renderFields();
       return;
@@ -566,11 +566,11 @@ function submitAnswer(){
     if(current.estimate.options[estimateChoice].correct) estimateCorrectCount++;
     locked=true; setKeysEnabled(false);
     var fb=$("feedback");
-    fb.textContent=(attempts===1?"✓ 答啱！":"✓ 修正成功，呢個都係進步！")+
-      (current.estimate.options[estimateChoice].correct?" 你估嘅範圍都啱。":" 下次估算範圍要再睇清楚。");
+    fb.textContent=(attempts===1?"✓ 答對了！":"✓ 修正成功，這也是進步！")+
+      (current.estimate.options[estimateChoice].correct?" 你估計的範圍也正確。":" 下次估計範圍時要再仔細檢查。");
     fb.className="feedback ok";
     showMethods();
-    $("btn-next").textContent=queue.length===0?"睇結果":"下一題";
+    $("btn-next").textContent=queue.length===0?"查看結果":"下一題";
     $("btn-next").classList.remove("hidden");
     updateProgress();
     return;
@@ -579,7 +579,7 @@ function submitAnswer(){
   var kind=classifyError();
   if(attempts===1){
     errorCounts[kind]=(errorCounts[kind]||0)+1;
-    $("feedback").textContent="未啱，唔緊要，睇提示再修正一次。";
+    $("feedback").textContent="尚未答對，不要緊，請閱讀提示再修正一次。";
     $("feedback").className="feedback try";
     $("hint").textContent="提示："+targetedHint(kind);
     $("hint").classList.remove("hidden");
@@ -590,16 +590,16 @@ function submitAnswer(){
   if(current.estimate.options[estimateChoice].correct) estimateCorrectCount++;
   wrongs.push({q:current, given:givenText(), kind:kind});
   locked=true; setKeysEnabled(false);
-  $("feedback").textContent="正確答案係 "+current.answerText+"。睇下方法，下一題再試。";
+  $("feedback").textContent="正確答案是 "+current.answerText+"。請閱讀下面的方法，下一題再試。";
   $("feedback").className="feedback bad";
   showMethods();
-  $("btn-next").textContent=queue.length===0?"睇結果":"下一題";
+  $("btn-next").textContent=queue.length===0?"查看結果":"下一題";
   $("btn-next").classList.remove("hidden");
   updateProgress();
 }
 function showMethods(){
   var box=$("methods");
-  box.innerHTML="<h3>可以用嘅方法（揀一種舒服嘅）</h3><ol>"+
+  box.innerHTML="<h3>可以使用的方法（選擇一種適合自己的）</h3><ol>"+
     current.methods.map(function(m){return "<li>"+m+"</li>";}).join("")+"</ol>";
   box.classList.remove("hidden");
 }
@@ -613,15 +613,15 @@ function finishQuiz(){
 
   var summary="";
   if(firstCorrect===answered){
-    summary="全部第一次就答啱，估算同檢查都做得好。可以試下全部混合，或者自己講一次方法俾人聽。";
+    summary="全部題目首次作答便答對，估算和檢查都做得很好。可以嘗試「全部混合」，或向別人講解一次自己的方法。";
   } else if(revised>0){
-    summary="有 "+revised+" 題係睇提示之後自己修正成功，呢個係真進步。下次目標係將修正嘅步驟，變成第一次就做到。";
+    summary="有 "+revised+" 題在閱讀提示後成功自行修正，這是真正的進步。下一個目標，是把修正時使用的步驟，變成首次作答便能做到。";
   } else {
-    summary="今次錯題係線索，唔係標籤。睇下面邊一步最常出事，下次集中練嗰一步，唔使成套重做。";
+    summary="這次的錯題是線索，不是標籤。請查看下面哪一步最常出錯，下次集中練習那一步，不必整套重做。";
   }
   var kinds=Object.keys(errorCounts);
   if(kinds.length){
-    summary+="<br><b>今次錯誤類型：</b>"+kinds.map(function(k){
+    summary+="<br><b>這次的錯誤類型：</b>"+kinds.map(function(k){
       return k+" "+errorCounts[k]+" 次";
     }).join("；")+"。";
   }
@@ -635,7 +635,7 @@ function finishQuiz(){
       var div=document.createElement("div");
       div.className="wrong-item";
       div.innerHTML=w.q.prompt.replace(/<br>/g," ")+
-        "<br>正確答案：<b>"+w.q.answerText+"</b>（你答 "+w.given+"）"+
+        "<br>正確答案：<b>"+w.q.answerText+"</b>（你的答案是 "+w.given+"）"+
         '<div class="wexp">'+w.q.methods.join("<br>")+"</div>";
       wi.appendChild(div);
     });
