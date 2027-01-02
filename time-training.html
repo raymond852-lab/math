@@ -389,7 +389,7 @@ function genSet(topicId){
 var selectedTopic="mixed";
 var queue=[], current=null;
 var values={}, activeField=0;
-var estimateChoice=null, estimateCorrectCount=0;
+var estimateChoice=null, estimateCorrectCount=0, consistencyWarned=false;
 var answered=0, firstCorrect=0, revised=0, attempts=0;
 var wrongs=[], errorCounts={};
 var startStamp=0, locked=false;
@@ -427,7 +427,7 @@ function startQuiz(){
 function nextQuestion(){
   if(queue.length===0){ finishQuiz(); return; }
   current=queue.shift();
-  values={}; activeField=0; attempts=0; locked=false; estimateChoice=null;
+  values={}; activeField=0; attempts=0; locked=false; estimateChoice=null; consistencyWarned=false;
   current.fields.forEach(function(f){ values[f.key]=""; });
   $("type-tag").textContent=current.typeName;
   $("prompt").innerHTML=current.prompt;
@@ -540,6 +540,16 @@ function targetedHint(kind){
     return "時間不是十進制：1 小時是 60 分鐘，不是 100 分鐘。請再試一次。";
   return current.hint+" 請再試一次，你可以修正答案。";
 }
+function estimateMatchesAnswer(){
+  if(current.fields.length===2){
+    var estimatedHour=parseInt(current.estimate.options[estimateChoice].label,10);
+    return parseInt(values.hour,10)===estimatedHour;
+  }
+  var minutes=parseInt(values.minutes,10);
+  if(estimateChoice===0) return minutes<=30;
+  if(estimateChoice===1) return minutes>30&&minutes<=60;
+  return minutes>60;
+}
 function submitAnswer(){
   if(locked||!current) return;
   if(estimateChoice===null){
@@ -558,6 +568,15 @@ function submitAnswer(){
   var isRight=current.fields.every(function(f){
     return parseInt(values[f.key],10)===current.answer[f.key];
   });
+  if(!isRight && !consistencyWarned && !estimateMatchesAnswer()){
+    consistencyWarned=true;
+    $("feedback").textContent="你估計的範圍與答案不一致。請檢查哪一個需要修改；確認無誤後，再按一次「確定」。";
+    $("feedback").className="feedback try";
+    $("hint").textContent="檢查：你估計的是「"+current.estimate.options[estimateChoice].label+
+      "」，但填寫的答案是 "+givenText()+"。兩者是否相符？";
+    $("hint").classList.remove("hidden");
+    return;
+  }
   attempts++;
 
   if(isRight){
